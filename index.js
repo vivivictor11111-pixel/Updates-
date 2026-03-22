@@ -1,5 +1,5 @@
 // ============================================
-// 🔐 UPDATES NEWS API - PRODUCTION v11.2
+// UPDATES NEWS API - PRODUCTION v2.0
 // ============================================
 
 require('dotenv').config();
@@ -15,20 +15,25 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ============================================
-// 🗄️ CACHE
+// CACHE
 // ============================================
 const newsCache = new Map();
-const seenArticlesGlobal = new Set();
+
+// FIX: seenArticlesGlobal is now a Map storing { hash -> timestamp }
+// instead of a plain Set. This gives time-based expiry per article hash
+// so old articles are properly forgotten after 1 hour, not randomly sliced.
+const seenArticlesGlobal = new Map();
 
 const CACHE_DURATION =
   parseInt(process.env.CACHE_DURATION || '', 10) || 30 * 60 * 1000;
 const MAX_CACHE_SIZE =
   parseInt(process.env.MAX_CACHE_SIZE || '', 10) || 3000;
+const SEEN_ARTICLE_TTL = 60 * 60 * 1000; // 1 hour per article hash
 const HOME_LIMIT = 10;
 const QUICK_LIMIT = 100;
 
 // ============================================
-// 🔒 DEDUP
+// DEDUP
 // ============================================
 function createArticleHash(article) {
   const title = (article.title || '').toLowerCase().trim().slice(0, 80);
@@ -42,27 +47,42 @@ function createArticleHash(article) {
 
 function removeDuplicates(articles) {
   const seen = new Set();
+  const now = Date.now();
   return articles.filter(a => {
     if (!a.title || (!a.url && !a.link)) return false;
     const hash = createArticleHash(a);
-    if (seen.has(hash) || seenArticlesGlobal.has(hash)) return false;
+    const globalEntry = seenArticlesGlobal.get(hash);
+    // Skip if hash exists globally and hasn't expired yet
+    if (globalEntry && now - globalEntry < SEEN_ARTICLE_TTL) return false;
+    if (seen.has(hash)) return false;
     seen.add(hash);
-    seenArticlesGlobal.add(hash);
+    seenArticlesGlobal.set(hash, now);
     return true;
   });
 }
 
 // ============================================
-// 🧹 CACHE MANAGEMENT
+// CACHE MANAGEMENT
 // ============================================
 function cleanOldCache() {
-  if (seenArticlesGlobal.size > MAX_CACHE_SIZE) {
-    const arr = Array.from(seenArticlesGlobal);
-    seenArticlesGlobal.clear();
-    arr.slice(-Math.floor(MAX_CACHE_SIZE / 2)).forEach(h =>
-      seenArticlesGlobal.add(h)
-    );
+  const now = Date.now();
+
+  // FIX: Evict expired entries from seenArticlesGlobal using time-based expiry
+  // Old code used slice() which caused early articles to reappear
+  for (const [hash, ts] of seenArticlesGlobal.entries()) {
+    if (now - ts > SEEN_ARTICLE_TTL) {
+      seenArticlesGlobal.delete(hash);
+    }
   }
+
+  // If still over limit after expiry cleanup, trim the oldest entries
+  if (seenArticlesGlobal.size > MAX_CACHE_SIZE) {
+    const sorted = Array.from(seenArticlesGlobal.entries()).sort((a, b) => a[1] - b[1]);
+    const toDelete = sorted.slice(0, seenArticlesGlobal.size - Math.floor(MAX_CACHE_SIZE / 2));
+    for (const [hash] of toDelete) seenArticlesGlobal.delete(hash);
+  }
+
+  // Trim newsCache to 75 most recent entries if it grows over 150
   if (newsCache.size > 150) {
     const entries = Array.from(newsCache.entries()).sort(
       (a, b) => b[1].timestamp - a[1].timestamp
@@ -74,7 +94,7 @@ function cleanOldCache() {
 setInterval(cleanOldCache, 10 * 60 * 1000);
 
 // ============================================
-// 🛡️ SECURITY MIDDLEWARE
+// SECURITY MIDDLEWARE
 // ============================================
 app.use(
   helmet({
@@ -95,7 +115,7 @@ app.use(
 );
 
 // ============================================
-// 🌍 CORS - FIXED: allows all *.github.io + localhost
+// CORS - allows all *.github.io + localhost
 // ============================================
 const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
@@ -104,13 +124,9 @@ const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
 
 function isOriginAllowed(origin) {
   if (!origin) return true; // curl, mobile apps, Render health checks
-  // Allow any GitHub Pages origin automatically
-  if (/^https:\/\/[a-zA-Z0-9_-]+\.github\.io$/.test(origin)) return true;
-  // Allow localhost for local development
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
-  // Allow backend itself
+  if (/^https://[a-zA-Z0-9_-]+.github.io$/.test(origin)) return true;
+  if (/^https?://(localhost|127.0.0.1)(:d+)?$/.test(origin)) return true;
   if (origin === 'https://backend-ml60.onrender.com') return true;
-  // Allow any extra origins from env
   if (EXTRA_ORIGINS.includes(origin)) return true;
   return false;
 }
@@ -131,7 +147,10 @@ app.use(
 app.options('*', cors());
 
 // ============================================
-// 🔁 RATE LIMITERS
+// RATE LIMITERS
+// FIX: Removed blanket app.use('/api/', globalLimiter) which was
+// stacking two rate limits on every route simultaneously.
+// Now globalLimiter is applied per-route alongside the specific limiter.
 // ============================================
 const globalLimiter = rateLimit({
   windowMs:
@@ -161,10 +180,8 @@ const searchLimiter = rateLimit({
   message: { error: 'Too many search requests. Slow down.' }
 });
 
-app.use('/api/', globalLimiter);
-
 // ============================================
-// 📦 BODY PARSING + SANITIZATION
+// BODY PARSING + SANITIZATION
 // ============================================
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
@@ -182,7 +199,7 @@ app.use((req, _res, next) => {
         obj[key] = val
           .replace(/[<>]/g, '')
           .replace(/javascript:/gi, '')
-          .replace(/on\w+=/gi, '');
+          .replace(/onw+=/gi, '');
       } else if (typeof val === 'object') {
         sanitize(val);
       }
@@ -209,7 +226,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Privacy-safe request logging
+// Privacy-safe request logging (masks last IP octet)
 app.use((req, _res, next) => {
   const ipRaw =
     (req.headers['x-forwarded-for'] || '')
@@ -229,13 +246,13 @@ app.use((req, _res, next) => {
 });
 
 // ============================================
-// 🔑 API KEYS
+// API KEYS
 // ============================================
 const API_KEYS = {
-  newsapi:   process.env.NEWSAPI_KEY   || '',
-  newsdata:  process.env.NEWSDATA_KEY  || '',
-  gnews:     process.env.GNEWS_KEY     || '',
-  currents:  process.env.CURRENTS_KEY  || '',
+  newsapi: process.env.NEWSAPI_KEY || '',
+  newsdata: process.env.NEWSDATA_KEY || '',
+  gnews: process.env.GNEWS_KEY || '',
+  currents: process.env.CURRENTS_KEY || '',
   worldnews: process.env.WORLDNEWS_KEY || ''
 };
 
@@ -243,19 +260,19 @@ const missingKeys = Object.entries(API_KEYS)
   .filter(([, v]) => !v || v.length < 8)
   .map(([k]) => k.toUpperCase());
 if (missingKeys.length) {
-  console.warn('⚠️  Missing/short API keys:', missingKeys.join(', '));
+  console.warn('WARNING: Missing/short API keys:', missingKeys.join(', '));
 }
 
 // ============================================
-// ✅ INPUT VALIDATION
+// INPUT VALIDATION
 // ============================================
 function validateInput(country, language) {
   const validCountries = [
-    'in','us','gb','ca','au','de','fr','es',
-    'jp','cn','br','mx','it','ru','kr','sa','ae'
+    'in', 'us', 'gb', 'ca', 'au', 'de', 'fr', 'es',
+    'jp', 'cn', 'br', 'mx', 'it', 'ru', 'kr', 'sa', 'ae'
   ];
   const validLanguages = [
-    'en','hi','es','fr','de','ja','zh','ar','pt','ru','it','ko'
+    'en', 'hi', 'es', 'fr', 'de', 'ja', 'zh', 'ar', 'pt', 'ru', 'it', 'ko'
   ];
 
   const c = String(country || 'in')
@@ -264,7 +281,7 @@ function validateInput(country, language) {
     .toLowerCase().trim().slice(0, 2).replace(/[^a-z]/g, '');
 
   return {
-    country:  validCountries.includes(c) ? c : 'in',
+    country: validCountries.includes(c) ? c : 'in',
     language: validLanguages.includes(l) ? l : 'en'
   };
 }
@@ -275,12 +292,12 @@ function validateSearchQuery(q) {
     .trim()
     .replace(/[<>]/g, '')
     .replace(/javascript:/gi, '')
-    .replace(/on\w+=/gi, '')
+    .replace(/onw+=/gi, '')
     .slice(0, 120);
 }
 
 // ============================================
-// 🌐 FETCH WITH TIMEOUT + RETRIES
+// FETCH WITH TIMEOUT + RETRIES
 // ============================================
 async function fetchWithTimeout(url, timeout = 15000, retries = 2) {
   let lastError;
@@ -291,7 +308,7 @@ async function fetchWithTimeout(url, timeout = 15000, retries = 2) {
       const res = await fetch(url, {
         signal: controller.signal,
         headers: {
-          'User-Agent': 'UpdatesNewsBackend/11.2',
+          'User-Agent': 'UpdatesNewsBackend/2.0',
           Accept: 'application/json'
         }
       });
@@ -309,9 +326,9 @@ async function fetchWithTimeout(url, timeout = 15000, retries = 2) {
 }
 
 // ============================================
-// 📰 PARALLEL FETCH FROM ALL APIS
-// NOTE: No server-side language filter — APIs already
-// filter by language param. Frontend handles the rest.
+// PARALLEL FETCH FROM ALL APIS
+// FIX: Currents now uses correct 'country' param instead of 'region'
+// FIX: WorldNews now passes 'source-country' for country filtering
 // ============================================
 async function fetchAllAPIs(country, language) {
   const apis = [
@@ -330,37 +347,39 @@ async function fetchAllAPIs(country, language) {
       url: `https://newsdata.io/api/1/news?apikey=${API_KEYS.newsdata}&country=${country}&language=${language}`,
       transform: d =>
         (d.results || []).map(r => ({
-          title:       r.title,
+          title: r.title,
           description: r.description,
-          url:         r.link,
-          urlToImage:  r.image_url,
-          source:      { name: r.source_id || 'NewsData' },
+          url: r.link,
+          urlToImage: r.image_url,
+          source: { name: r.source_id || 'NewsData' },
           publishedAt: r.pubDate
         }))
     },
     {
       name: 'currents',
-      url: `https://api.currentsapi.services/v1/latest-news?apiKey=${API_KEYS.currents}&language=${language}&region=${country}`,
+      // FIX: was '&region=' which Currents API ignores — correct param is '&country='
+      url: `https://api.currentsapi.services/v1/latest-news?apiKey=${API_KEYS.currents}&language=${language}&country=${country}`,
       transform: d =>
         (d.news || []).map(n => ({
-          title:       n.title,
+          title: n.title,
           description: n.description,
-          url:         n.url,
-          urlToImage:  n.image,
-          source:      { name: n.author || 'Currents' },
+          url: n.url,
+          urlToImage: n.image,
+          source: { name: n.author || 'Currents' },
           publishedAt: n.published
         }))
     },
     {
       name: 'worldnews',
-      url: `https://api.worldnewsapi.com/search-news?language=${language}&number=100&api-key=${API_KEYS.worldnews}`,
+      // FIX: added source-country param — was only filtering by language before
+      url: `https://api.worldnewsapi.com/search-news?language=${language}&source-country=${country}&number=100&api-key=${API_KEYS.worldnews}`,
       transform: d =>
         (d.news || []).map(n => ({
-          title:       n.title,
+          title: n.title,
           description: n.text || n.summary,
-          url:         n.url,
-          urlToImage:  n.image,
-          source:      { name: n.author || 'WorldNews' },
+          url: n.url,
+          urlToImage: n.image,
+          source: { name: n.author || 'WorldNews' },
           publishedAt: n.publish_date
         }))
     }
@@ -373,10 +392,10 @@ async function fetchAllAPIs(country, language) {
         if (!res.ok) throw new Error(`${api.name}: HTTP ${res.status}`);
         const data = await res.json();
         const articles = api.transform(data);
-        console.log(`✅ ${api.name}: ${articles.length} articles`);
+        console.log(`[OK] ${api.name}: ${articles.length} articles`);
         return { name: api.name, articles };
       } catch (err) {
-        console.error(`❌ ${api.name} failed:`, err.message);
+        console.error(`[FAIL] ${api.name}:`, err.message);
         return { name: api.name, articles: [] };
       }
     })
@@ -388,38 +407,38 @@ async function fetchAllAPIs(country, language) {
       all = all.concat(r.value.articles);
     }
   }
-  console.log(`📦 Total before dedup: ${all.length}`);
+  console.log(`Total before dedup: ${all.length}`);
   return all;
 }
 
 // ============================================
-// 🏠 ROOT & HEALTH
+// ROOT + HEALTH
 // ============================================
 app.get('/', (_req, res) => {
   res.json({
-    status:    'online',
-    message:   '📰 Updates News API - Backend v11.2',
-    version:   '11.2.0',
+    status: 'online',
+    message: 'Updates News API - Backend v2.0',
+    version: '2.0.0',
     timestamp: new Date().toISOString()
   });
 });
 
 app.get('/health', (_req, res) => {
   res.json({
-    status:    'healthy',
+    status: 'healthy',
     timestamp: new Date().toISOString(),
-    uptime:    Math.floor(process.uptime()),
+    uptime: Math.floor(process.uptime()),
     cache: {
-      size:           newsCache.size,
+      size: newsCache.size,
       uniqueArticles: seenArticlesGlobal.size
     }
   });
 });
 
 // ============================================
-// 📰 /api/all — all sources combined
+// /api/all — all sources combined
 // ============================================
-app.get('/api/all', apiLimiter, async (req, res) => {
+app.get('/api/all', globalLimiter, apiLimiter, async (req, res) => {
   const { country, language } = validateInput(
     req.query.country,
     req.query.language
@@ -440,13 +459,13 @@ app.get('/api/all', apiLimiter, async (req, res) => {
       return db - da;
     });
 
-    console.log(`📰 /api/all returning ${articles.length} articles`);
+    console.log(`/api/all returning ${articles.length} articles`);
 
     const payload = {
-      status:       'ok',
+      status: 'ok',
       totalResults: articles.length,
-      home:         articles.slice(0, HOME_LIMIT),
-      quick:        articles.slice(HOME_LIMIT, HOME_LIMIT + QUICK_LIMIT),
+      home: articles.slice(0, HOME_LIMIT),
+      quick: articles.slice(HOME_LIMIT, HOME_LIMIT + QUICK_LIMIT),
       language
     };
 
@@ -461,7 +480,7 @@ app.get('/api/all', apiLimiter, async (req, res) => {
 });
 
 // ============================================
-// 📰 INDIVIDUAL ENDPOINT HELPER
+// INDIVIDUAL ENDPOINT HELPER
 // ============================================
 async function handleSingleAPI(req, res, key, buildUrl, transformRaw) {
   const { country, language } = validateInput(
@@ -485,10 +504,10 @@ async function handleSingleAPI(req, res, key, buildUrl, transformRaw) {
     articles = removeDuplicates(articles);
 
     const payload = {
-      status:       'ok',
+      status: 'ok',
       totalResults: articles.length,
-      home:         articles.slice(0, HOME_LIMIT),
-      quick:        articles.slice(HOME_LIMIT, HOME_LIMIT + QUICK_LIMIT),
+      home: articles.slice(0, HOME_LIMIT),
+      quick: articles.slice(HOME_LIMIT, HOME_LIMIT + QUICK_LIMIT),
       language
     };
 
@@ -503,7 +522,7 @@ async function handleSingleAPI(req, res, key, buildUrl, transformRaw) {
 }
 
 // NewsAPI
-app.get('/api/newsapi', apiLimiter, (req, res) =>
+app.get('/api/newsapi', globalLimiter, apiLimiter, (req, res) =>
   handleSingleAPI(
     req, res, 'newsapi',
     (c, l) =>
@@ -513,7 +532,7 @@ app.get('/api/newsapi', apiLimiter, (req, res) =>
 );
 
 // GNews
-app.get('/api/gnews', apiLimiter, (req, res) => {
+app.get('/api/gnews', globalLimiter, apiLimiter, (req, res) => {
   req.query.language = req.query.lang || req.query.language;
   return handleSingleAPI(
     req, res, 'gnews',
@@ -524,45 +543,45 @@ app.get('/api/gnews', apiLimiter, (req, res) => {
 });
 
 // NewsData
-app.get('/api/newsdata', apiLimiter, (req, res) =>
+app.get('/api/newsdata', globalLimiter, apiLimiter, (req, res) =>
   handleSingleAPI(
     req, res, 'newsdata',
     (c, l) =>
       `https://newsdata.io/api/1/news?apikey=${API_KEYS.newsdata}&country=${c}&language=${l}`,
     d =>
       (d.results || []).map(r => ({
-        title:       r.title,
+        title: r.title,
         description: r.description,
-        url:         r.link,
-        urlToImage:  r.image_url,
-        source:      { name: r.source_id || 'NewsData' },
+        url: r.link,
+        urlToImage: r.image_url,
+        source: { name: r.source_id || 'NewsData' },
         publishedAt: r.pubDate
       }))
   )
 );
 
-// Currents
-app.get('/api/currents', apiLimiter, (req, res) =>
+// Currents — FIX: was '&region=' now correct '&country='
+app.get('/api/currents', globalLimiter, apiLimiter, (req, res) =>
   handleSingleAPI(
     req, res, 'currents',
     (c, l) =>
-      `https://api.currentsapi.services/v1/latest-news?apiKey=${API_KEYS.currents}&language=${l}&region=${c}`,
+      `https://api.currentsapi.services/v1/latest-news?apiKey=${API_KEYS.currents}&language=${l}&country=${c}`,
     d =>
       (d.news || []).map(n => ({
-        title:       n.title,
+        title: n.title,
         description: n.description,
-        url:         n.url,
-        urlToImage:  n.image,
-        source:      { name: n.author || 'Currents' },
+        url: n.url,
+        urlToImage: n.image,
+        source: { name: n.author || 'Currents' },
         publishedAt: n.published
       }))
   )
 );
 
-// WorldNews (no country param)
-app.get('/api/worldnews', apiLimiter, async (req, res) => {
-  const { language } = validateInput('in', req.query.language);
-  const cacheKey = `worldnews_${language}`;
+// WorldNews — FIX: now includes country + cache key updated to include country
+app.get('/api/worldnews', globalLimiter, apiLimiter, async (req, res) => {
+  const { country, language } = validateInput(req.query.country, req.query.language);
+  const cacheKey = `worldnews_${country}_${language}`;
 
   try {
     const cached = newsCache.get(cacheKey);
@@ -570,27 +589,27 @@ app.get('/api/worldnews', apiLimiter, async (req, res) => {
       return res.json(cached.data);
     }
 
-    const url = `https://api.worldnewsapi.com/search-news?language=${language}&number=100&api-key=${API_KEYS.worldnews}`;
+    const url = `https://api.worldnewsapi.com/search-news?language=${language}&source-country=${country}&number=100&api-key=${API_KEYS.worldnews}`;
     const resp = await fetchWithTimeout(url);
     if (!resp.ok) throw new Error(`worldnews: HTTP ${resp.status}`);
     const data = await resp.json();
 
     let articles = (data.news || []).map(n => ({
-      title:       n.title,
+      title: n.title,
       description: n.text || n.summary,
-      url:         n.url,
-      urlToImage:  n.image,
-      source:      { name: n.author || 'WorldNews' },
+      url: n.url,
+      urlToImage: n.image,
+      source: { name: n.author || 'WorldNews' },
       publishedAt: n.publish_date
     }));
 
     articles = removeDuplicates(articles);
 
     const payload = {
-      status:       'ok',
+      status: 'ok',
       totalResults: articles.length,
-      home:         articles.slice(0, HOME_LIMIT),
-      quick:        articles.slice(HOME_LIMIT, HOME_LIMIT + QUICK_LIMIT),
+      home: articles.slice(0, HOME_LIMIT),
+      quick: articles.slice(HOME_LIMIT, HOME_LIMIT + QUICK_LIMIT),
       language
     };
 
@@ -605,9 +624,9 @@ app.get('/api/worldnews', apiLimiter, async (req, res) => {
 });
 
 // ============================================
-// 🔍 SEARCH
+// SEARCH
 // ============================================
-app.get('/api/search', searchLimiter, async (req, res) => {
+app.get('/api/search', globalLimiter, searchLimiter, async (req, res) => {
   const query = validateSearchQuery(req.query.q);
   const { language } = validateInput('in', req.query.language);
 
@@ -646,11 +665,11 @@ app.get('/api/search', searchLimiter, async (req, res) => {
         .then(r => r.json())
         .then(d =>
           (d.results || []).map(r => ({
-            title:       r.title,
+            title: r.title,
             description: r.description,
-            url:         r.link,
-            urlToImage:  r.image_url,
-            source:      { name: r.source_id },
+            url: r.link,
+            urlToImage: r.image_url,
+            source: { name: r.source_id },
             publishedAt: r.pubDate
           }))
         )
@@ -662,9 +681,9 @@ app.get('/api/search', searchLimiter, async (req, res) => {
     all = removeDuplicates(all);
 
     const payload = {
-      status:       'ok',
+      status: 'ok',
       totalResults: all.length,
-      articles:     all.slice(0, 50),
+      articles: all.slice(0, 50),
       language,
       query
     };
@@ -682,8 +701,8 @@ app.get('/api/search', searchLimiter, async (req, res) => {
 // ============================================
 app.use((req, res) => {
   res.status(404).json({
-    error:     'Endpoint not found',
-    path:      req.path,
+    error: 'Endpoint not found',
+    path: req.path,
     timestamp: new Date().toISOString()
   });
 });
@@ -691,13 +710,13 @@ app.use((req, res) => {
 app.use((err, req, res, _next) => {
   console.error('[ERROR]', {
     message: err.message,
-    path:    req.path,
-    method:  req.method,
+    path: req.path,
+    method: req.method,
     stack:
       process.env.NODE_ENV === 'development' ? err.stack : undefined
   });
   res.status(err.status || 500).json({
-    error:     err.message || 'Internal server error',
+    error: err.message || 'Internal server error',
     timestamp: new Date().toISOString(),
     requestId: crypto.randomBytes(8).toString('hex')
   });
@@ -710,19 +729,27 @@ let server;
 
 process.on('SIGTERM', () => {
   console.log('SIGTERM: shutting down gracefully');
-  if (server) server.close(() => { newsCache.clear(); seenArticlesGlobal.clear(); process.exit(0); });
+  if (server) server.close(() => {
+    newsCache.clear();
+    seenArticlesGlobal.clear();
+    process.exit(0);
+  });
 });
 
 process.on('SIGINT', () => {
   console.log('SIGINT: shutting down gracefully');
-  if (server) server.close(() => { newsCache.clear(); seenArticlesGlobal.clear(); process.exit(0); });
+  if (server) server.close(() => {
+    newsCache.clear();
+    seenArticlesGlobal.clear();
+    process.exit(0);
+  });
 });
 
 // ============================================
 // START
 // ============================================
 server = app.listen(PORT, () => {
-  console.log(`✅ Updates News API v11.2 listening on port ${PORT}`);
+  console.log(`Updates News API v2.0 listening on port ${PORT}`);
 });
 
 module.exports = app;
