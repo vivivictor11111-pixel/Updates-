@@ -122,29 +122,35 @@ const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
   .map(o => o.trim())
   .filter(Boolean);
 
+// FIX: Regex literals were broken as plain strings — backslashes were eaten,
+// dots were unescaped (matching any char), \d+ was written as d+, and
+// the // in URLs was splitting the pattern. All three regexes are now correct.
 function isOriginAllowed(origin) {
   if (!origin) return true; // curl, mobile apps, Render health checks
-  if (/^https://[a-zA-Z0-9_-]+.github.io$/.test(origin)) return true;
-  if (/^https?://(localhost|127.0.0.1)(:d+)?$/.test(origin)) return true;
+  if (/^https:\/\/[a-zA-Z0-9_-]+\.github\.io$/.test(origin)) return true;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
   if (origin === 'https://backend-ml60.onrender.com') return true;
   if (EXTRA_ORIGINS.includes(origin)) return true;
   return false;
 }
 
-app.use(
-  cors({
-    origin(origin, cb) {
-      if (isOriginAllowed(origin)) return cb(null, true);
-      const err = new Error('CORS policy: Origin not allowed');
-      err.status = 403;
-      return cb(err, false);
-    },
-    credentials: true,
-    methods: ['GET', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
-  })
-);
-app.options('*', cors());
+const corsOptions = {
+  origin(origin, cb) {
+    if (isOriginAllowed(origin)) return cb(null, true);
+    const err = new Error('CORS policy: Origin not allowed');
+    err.status = 403;
+    return cb(err, false);
+  },
+  credentials: true,
+  methods: ['GET', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
+};
+
+app.use(cors(corsOptions));
+
+// FIX: was cors() with no options — allowed ALL origins on preflight,
+// bypassing isOriginAllowed entirely. Now uses the same corsOptions.
+app.options('*', cors(corsOptions));
 
 // ============================================
 // RATE LIMITERS
@@ -196,10 +202,12 @@ app.use((req, _res, next) => {
       }
       const val = obj[key];
       if (typeof val === 'string') {
+        // FIX: was /onw+=/gi — 'w' was a literal character, not \w (word chars).
+        // This meant onclick=, onload=, onerror= etc. all slipped through the filter.
         obj[key] = val
           .replace(/[<>]/g, '')
           .replace(/javascript:/gi, '')
-          .replace(/onw+=/gi, '');
+          .replace(/on\w+=/gi, '');
       } else if (typeof val === 'object') {
         sanitize(val);
       }
@@ -288,11 +296,12 @@ function validateInput(country, language) {
 
 function validateSearchQuery(q) {
   if (!q || typeof q !== 'string') return '';
+  // FIX: was /onw+=/gi — same broken regex as in sanitizer above.
   return q
     .trim()
     .replace(/[<>]/g, '')
     .replace(/javascript:/gi, '')
-    .replace(/onw+=/gi, '')
+    .replace(/on\w+=/gi, '')
     .slice(0, 120);
 }
 
