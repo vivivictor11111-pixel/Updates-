@@ -19,9 +19,12 @@ const PORT = process.env.PORT || 3000;
 // ============================================
 const newsCache = new Map();
 
-// FIX: seenArticlesGlobal is now a Map storing { hash -> timestamp }
-// instead of a plain Set. This gives time-based expiry per article hash
-// so old articles are properly forgotten after 1 hour, not randomly sliced.
+// seenArticlesGlobal: Map of { hash -> timestamp }
+// Tracks article hashes across cache-fill cycles to avoid re-serving
+// the same articles on the next fresh fetch. It is ONLY written to
+// inside dedupAndRegister(), which is called once per cache-fill —
+// never on every user request. This prevents one request from
+// poisoning the global state and silently thinning other users' feeds.
 const seenArticlesGlobal = new Map();
 
 const CACHE_DURATION =
@@ -45,14 +48,31 @@ function createArticleHash(article) {
     .digest('hex');
 }
 
-function removeDuplicates(articles) {
+// READ-ONLY dedup — used when serving from cache or merging within a
+// single request. Does NOT write to seenArticlesGlobal, so repeated
+// calls from different users never corrupt the global state.
+function dedupLocal(articles) {
+  const seen = new Set();
+  return articles.filter(a => {
+    if (!a.title || (!a.url && !a.link)) return false;
+    const hash = createArticleHash(a);
+    if (seen.has(hash)) return false;
+    seen.add(hash);
+    return true;
+  });
+}
+
+// WRITE dedup — called ONLY during a fresh cache-fill (after fetching
+// from external APIs, before storing in newsCache). Checks AND writes
+// to seenArticlesGlobal so the same articles aren't served again on
+// the next refresh cycle.
+function dedupAndRegister(articles) {
   const seen = new Set();
   const now = Date.now();
   return articles.filter(a => {
     if (!a.title || (!a.url && !a.link)) return false;
     const hash = createArticleHash(a);
     const globalEntry = seenArticlesGlobal.get(hash);
-    // Skip if hash exists globally and hasn't expired yet
     if (globalEntry && now - globalEntry < SEEN_ARTICLE_TTL) return false;
     if (seen.has(hash)) return false;
     seen.add(hash);
@@ -67,22 +87,18 @@ function removeDuplicates(articles) {
 function cleanOldCache() {
   const now = Date.now();
 
-  // FIX: Evict expired entries from seenArticlesGlobal using time-based expiry
-  // Old code used slice() which caused early articles to reappear
   for (const [hash, ts] of seenArticlesGlobal.entries()) {
     if (now - ts > SEEN_ARTICLE_TTL) {
       seenArticlesGlobal.delete(hash);
     }
   }
 
-  // If still over limit after expiry cleanup, trim the oldest entries
   if (seenArticlesGlobal.size > MAX_CACHE_SIZE) {
     const sorted = Array.from(seenArticlesGlobal.entries()).sort((a, b) => a[1] - b[1]);
     const toDelete = sorted.slice(0, seenArticlesGlobal.size - Math.floor(MAX_CACHE_SIZE / 2));
     for (const [hash] of toDelete) seenArticlesGlobal.delete(hash);
   }
 
-  // Trim newsCache to 75 most recent entries if it grows over 150
   if (newsCache.size > 150) {
     const entries = Array.from(newsCache.entries()).sort(
       (a, b) => b[1].timestamp - a[1].timestamp
@@ -122,9 +138,6 @@ const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
   .map(o => o.trim())
   .filter(Boolean);
 
-// FIX: Regex literals were broken as plain strings — backslashes were eaten,
-// dots were unescaped (matching any char), \d+ was written as d+, and
-// the // in URLs was splitting the pattern. All three regexes are now correct.
 function isOriginAllowed(origin) {
   if (!origin) return true; // curl, mobile apps, Render health checks
   if (/^https:\/\/[a-zA-Z0-9_-]+\.github\.io$/.test(origin)) return true;
@@ -147,16 +160,10 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-
-// FIX: was cors() with no options — allowed ALL origins on preflight,
-// bypassing isOriginAllowed entirely. Now uses the same corsOptions.
 app.options('*', cors(corsOptions));
 
 // ============================================
 // RATE LIMITERS
-// FIX: Removed blanket app.use('/api/', globalLimiter) which was
-// stacking two rate limits on every route simultaneously.
-// Now globalLimiter is applied per-route alongside the specific limiter.
 // ============================================
 const globalLimiter = rateLimit({
   windowMs:
@@ -202,8 +209,6 @@ app.use((req, _res, next) => {
       }
       const val = obj[key];
       if (typeof val === 'string') {
-        // FIX: was /onw+=/gi — 'w' was a literal character, not \w (word chars).
-        // This meant onclick=, onload=, onerror= etc. all slipped through the filter.
         obj[key] = val
           .replace(/[<>]/g, '')
           .replace(/javascript:/gi, '')
@@ -296,7 +301,6 @@ function validateInput(country, language) {
 
 function validateSearchQuery(q) {
   if (!q || typeof q !== 'string') return '';
-  // FIX: was /onw+=/gi — same broken regex as in sanitizer above.
   return q
     .trim()
     .replace(/[<>]/g, '')
@@ -336,8 +340,6 @@ async function fetchWithTimeout(url, timeout = 15000, retries = 2) {
 
 // ============================================
 // PARALLEL FETCH FROM ALL APIS
-// FIX: Currents now uses correct 'country' param instead of 'region'
-// FIX: WorldNews now passes 'source-country' for country filtering
 // ============================================
 async function fetchAllAPIs(country, language) {
   const apis = [
@@ -366,7 +368,6 @@ async function fetchAllAPIs(country, language) {
     },
     {
       name: 'currents',
-      // FIX: was '&region=' which Currents API ignores — correct param is '&country='
       url: `https://api.currentsapi.services/v1/latest-news?apiKey=${API_KEYS.currents}&language=${language}&country=${country}`,
       transform: d =>
         (d.news || []).map(n => ({
@@ -380,7 +381,6 @@ async function fetchAllAPIs(country, language) {
     },
     {
       name: 'worldnews',
-      // FIX: added source-country param — was only filtering by language before
       url: `https://api.worldnewsapi.com/search-news?language=${language}&source-country=${country}&number=100&api-key=${API_KEYS.worldnews}`,
       transform: d =>
         (d.news || []).map(n => ({
@@ -461,7 +461,10 @@ app.get('/api/all', globalLimiter, apiLimiter, async (req, res) => {
     }
 
     let articles = await fetchAllAPIs(country, language);
-    articles = removeDuplicates(articles);
+    // dedupAndRegister: writes to seenArticlesGlobal — only safe here
+    // because we are about to store the result in newsCache. Subsequent
+    // requests will hit the cache and never reach this branch.
+    articles = dedupAndRegister(articles);
     articles.sort((a, b) => {
       const da = new Date(a.publishedAt || a.date || 0);
       const db = new Date(b.publishedAt || b.date || 0);
@@ -510,7 +513,9 @@ async function handleSingleAPI(req, res, key, buildUrl, transformRaw) {
     const data = await resp.json();
 
     let articles = transformRaw(data);
-    articles = removeDuplicates(articles);
+    // dedupLocal: removes within-batch duplicates only.
+    // Does NOT touch seenArticlesGlobal — safe to call on every request.
+    articles = dedupLocal(articles);
 
     const payload = {
       status: 'ok',
@@ -569,7 +574,7 @@ app.get('/api/newsdata', globalLimiter, apiLimiter, (req, res) =>
   )
 );
 
-// Currents — FIX: was '&region=' now correct '&country='
+// Currents
 app.get('/api/currents', globalLimiter, apiLimiter, (req, res) =>
   handleSingleAPI(
     req, res, 'currents',
@@ -587,7 +592,7 @@ app.get('/api/currents', globalLimiter, apiLimiter, (req, res) =>
   )
 );
 
-// WorldNews — FIX: now includes country + cache key updated to include country
+// WorldNews
 app.get('/api/worldnews', globalLimiter, apiLimiter, async (req, res) => {
   const { country, language } = validateInput(req.query.country, req.query.language);
   const cacheKey = `worldnews_${country}_${language}`;
@@ -612,7 +617,7 @@ app.get('/api/worldnews', globalLimiter, apiLimiter, async (req, res) => {
       publishedAt: n.publish_date
     }));
 
-    articles = removeDuplicates(articles);
+    articles = dedupLocal(articles);
 
     const payload = {
       status: 'ok',
@@ -687,7 +692,9 @@ app.get('/api/search', globalLimiter, searchLimiter, async (req, res) => {
 
     const results = await Promise.all(tasks);
     let all = results.flat();
-    all = removeDuplicates(all);
+    // Search results use dedupLocal — we never want a search query
+    // to pollute the global seen-articles state.
+    all = dedupLocal(all);
 
     const payload = {
       status: 'ok',
