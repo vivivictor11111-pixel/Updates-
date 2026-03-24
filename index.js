@@ -1,5 +1,5 @@
 // ============================================
-// UPDATES NEWS API - PRODUCTION v2.1
+// UPDATES NEWS API - PRODUCTION v2.0
 // ============================================
 
 require('dotenv').config();
@@ -361,7 +361,7 @@ async function fetchWithTimeout(url, timeout = 15000, retries = 2) {
       const res = await fetch(url, {
         signal: controller.signal,
         headers: {
-          'User-Agent': 'UpdatesNewsBackend/2.1',
+          'User-Agent': 'UpdatesNewsBackend/2.0',
           Accept: 'application/json'
         }
       });
@@ -466,8 +466,8 @@ async function fetchAllAPIs(country, language) {
 app.get('/', (_req, res) => {
   res.json({
     status: 'online',
-    message: 'Updates News API - Backend v2.1',
-    version: '2.1.0',
+    message: 'Updates News API - Backend v2.0',
+    version: '2.0.0',
     timestamp: new Date().toISOString()
   });
 });
@@ -634,7 +634,7 @@ app.get('/api/currents', globalLimiter, apiLimiter, (req, res) =>
   )
 );
 
-// WorldNews — now uses handleSingleAPI for consistency
+// WorldNews — uses handleSingleAPI for consistency
 app.get('/api/worldnews', globalLimiter, apiLimiter, (req, res) =>
   handleSingleAPI(
     req, res, 'worldnews',
@@ -788,7 +788,7 @@ process.on('SIGINT',  () => gracefulShutdown('SIGINT'));
 // START
 // ============================================
 server = app.listen(PORT, () => {
-  console.log(`Updates News API v2.1 listening on port ${PORT}`);
+  console.log(`Updates News API v2.0 listening on port ${PORT}`);
 });
 
 module.exports = app;
