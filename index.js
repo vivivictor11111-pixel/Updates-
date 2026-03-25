@@ -25,8 +25,6 @@ const QUICK_LIMIT     = 100;
 const SHUTDOWN_TIMEOUT = 10000;            // force-kill after 10s
 
 // Allowlist of domains this backend is allowed to call.
-// Any URL not on this list is rejected before a network request is made,
-// preventing accidental SSRF if an env var or config gets tampered.
 const ALLOWED_API_HOSTS = new Set([
   'newsapi.org',
   'gnews.io',
@@ -43,7 +41,6 @@ const seenArticlesGlobal = new Map(); // hash -> timestamp
 
 // ============================================
 // SSRF GUARD
-// Validates that every outbound fetch URL belongs to ALLOWED_API_HOSTS.
 // ============================================
 function assertSafeUrl(url) {
   let parsed;
@@ -60,7 +57,6 @@ function assertSafeUrl(url) {
 
 // ============================================
 // ARTICLE OUTPUT SANITIZER
-// Strips XSS vectors from every string field before sending to clients.
 // ============================================
 function sanitizeString(val) {
   if (typeof val !== 'string') return val;
@@ -104,7 +100,6 @@ function createArticleHash(article) {
   return crypto.createHash('md5').update(`${title}_${domain}`).digest('hex');
 }
 
-// READ-ONLY — never writes to seenArticlesGlobal.
 function dedupLocal(articles) {
   const seen = new Set();
   return articles.filter(a => {
@@ -116,7 +111,6 @@ function dedupLocal(articles) {
   });
 }
 
-// WRITE — called ONLY during a fresh cache-fill.
 function dedupAndRegister(articles) {
   const seen = new Set();
   const now  = Date.now();
@@ -158,7 +152,6 @@ setInterval(cleanOldCache, 10 * 60 * 1000).unref();
 
 // ============================================
 // SECURITY MIDDLEWARE — Helmet (tightened CSP)
-// http: removed from imgSrc/connectSrc; only https: allowed.
 // ============================================
 app.use(
   helmet({
@@ -180,8 +173,14 @@ app.use(
 );
 
 // ============================================
-// CORS — *.github.io + localhost only
+// CORS
+// Allows:
+//   - Your Netlify frontend (hardcoded + env override)
+//   - *.github.io pages
+//   - localhost for development
 // ============================================
+const NETLIFY_ORIGIN = process.env.NETLIFY_URL || 'https://stellar-hamster-f6b641.netlify.app';
+
 const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map(o => o.trim())
@@ -189,9 +188,15 @@ const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
 
 function isOriginAllowed(origin) {
   if (!origin) return true;
+  // Your Netlify frontend
+  if (origin === NETLIFY_ORIGIN) return true;
+  // Any *.netlify.app subdomain (handles preview deploys too)
+  if (/^https:\/\/[a-zA-Z0-9_-]+\.netlify\.app$/.test(origin)) return true;
+  // GitHub Pages
   if (/^https:\/\/[a-zA-Z0-9_-]+\.github\.io$/.test(origin)) return true;
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))  return true;
-  if (origin === 'https://backend-ml60.onrender.com') return true;
+  // Localhost for development
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  // Extra origins from env
   if (EXTRA_ORIGINS.includes(origin)) return true;
   return false;
 }
@@ -213,9 +218,6 @@ app.options('*', cors(corsOptions));
 
 // ============================================
 // RATE LIMITERS
-// Global: 3000 req / 15 min per IP
-// API:    200 req / 60 s  per IP
-// Search:  60 req / 60 s  per IP
 // ============================================
 const globalLimiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW || '', 10) || 15 * 60 * 1000,
@@ -276,10 +278,6 @@ app.use(compression({ level: 6, threshold: 1024 }));
 
 // ============================================
 // RESPONSE HARDENING MIDDLEWARE
-// Sets security + cache headers on every response.
-// X-Response-Time helps spot slow endpoints in logs.
-// Cache-Control: no-store prevents browsers/proxies caching
-// API JSON responses (which contain live news data).
 // ============================================
 app.use((_req, res, next) => {
   res.locals._startTime = Date.now();
@@ -307,7 +305,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Privacy-safe request logging (masks last IP octet)
+// Privacy-safe request logging
 app.use((req, _res, next) => {
   const ipRaw =
     (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() ||
@@ -371,7 +369,7 @@ function validateSearchQuery(q) {
 // FETCH WITH TIMEOUT + RETRIES + SSRF GUARD
 // ============================================
 async function fetchWithTimeout(url, timeout = 15000, retries = 2) {
-  assertSafeUrl(url); // throws if host is not in ALLOWED_API_HOSTS
+  assertSafeUrl(url);
   let lastError;
   for (let attempt = 0; attempt <= retries; attempt++) {
     const controller = new AbortController();
@@ -703,13 +701,9 @@ app.use((err, req, res, _next) => {
 
 // ============================================
 // PROCESS-LEVEL SAFETY NETS
-// Catches any uncaught exception or unhandled promise rejection
-// that slips past route-level try/catch, logs it, and keeps
-// the process alive (instead of silently dying on Render).
 // ============================================
 process.on('uncaughtException', (err) => {
   console.error('[FATAL] uncaughtException:', err.message, err.stack);
-  // Don't exit — let Render's health-check decide whether to restart.
 });
 
 process.on('unhandledRejection', (reason) => {
@@ -717,7 +711,7 @@ process.on('unhandledRejection', (reason) => {
 });
 
 // ============================================
-// GRACEFUL SHUTDOWN — force-kill after 10s
+// GRACEFUL SHUTDOWN
 // ============================================
 let server;
 
