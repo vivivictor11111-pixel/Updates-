@@ -176,10 +176,11 @@ app.use(
 // CORS
 // Allows:
 //   - Your Netlify frontend (hardcoded + env override)
+//   - *.netlify.app subdomains (preview deploys)
 //   - *.github.io pages
 //   - localhost for development
 // ============================================
-const NETLIFY_ORIGIN = process.env.NETLIFY_URL || 'https://stellar-hamster-f6b641.netlify.app';
+const NETLIFY_ORIGIN = process.env.NETLIFY_URL || 'https://trusted-news-updates.netlify.app';
 
 const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
