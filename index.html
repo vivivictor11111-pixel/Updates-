@@ -1295,52 +1295,101 @@
         }
         
         // === SEARCH ===
+        // Calls /api/search on the backend — searches across ALL sources, not just loaded articles.
+        // Minimum 3 chars before firing (matches backend validation + protects free API quota).
+        // 600ms debounce so we only fire when the user pauses typing, not on every keystroke.
         let searchTimer;
+        let searchAbortController = null;
         const searchInput = document.getElementById('searchInput');
+
+        function renderSearchResults(articles) {
+            const list = document.getElementById('searchResults');
+            if (!articles || !articles.length) {
+                list.innerHTML = '<div class="loading">No matches found. Try different keywords.</div>';
+                return;
+            }
+            list.innerHTML = articles.slice(0, 20).map(a => {
+                const imgSrc = a.urlToImage || a.img || PLACEHOLDER_CARD;
+                const title = (a.title || 'Untitled').substring(0, 150);
+                const source = typeof a.source === 'string' ? a.source : (a.source?.name || 'Source');
+                const url = safeUrl(a.url);
+                const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
+                return `
+                    <div class="news-card" onclick="window.open('${url}', '_blank')">
+                        <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
+                        <div class="news-content">
+                            <div class="news-title">${title}</div>
+                            <div class="news-meta">
+                                <span class="source-tag">${source}</span>
+                                <span>${date}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         if (searchInput) {
             searchInput.addEventListener('input', (e) => {
                 clearTimeout(searchTimer);
-                const query = e.target.value.toLowerCase().trim();
-                
+                const query = e.target.value.trim();
+                const list = document.getElementById('searchResults');
+
+                // Clear results if empty
                 if (!query) {
-                    document.getElementById('searchResults').innerHTML = '<div class="loading">Type something to search...</div>';
+                    list.innerHTML = '<div class="loading">Type something to search...</div>';
+                    if (searchAbortController) searchAbortController.abort();
                     return;
                 }
-                
-                searchTimer = setTimeout(() => {
-                    const combined = [...(allArticles.home || []), ...(allArticles.quick || [])];
-                    const results = combined.filter(a =>
-                        (a.title || '').toLowerCase().includes(query) ||
-                        (a.description || a.desc || '').toLowerCase().includes(query)
-                    );
-                    
-                    const list = document.getElementById('searchResults');
-                    if (!results.length) {
-                        list.innerHTML = '<div class="loading">No matches found. Try different keywords.</div>';
-                        return;
+
+                // Show hint while user is still typing
+                if (query.length < 3) {
+                    list.innerHTML = '<div class="loading">Keep typing to search...</div>';
+                    return;
+                }
+
+                // Show loading state immediately so user knows something is happening
+                list.innerHTML = '<div class="loading"><div class="loader-wrap"><div class="spinner"></div><div>Searching across all sources...</div></div></div>';
+
+                // 600ms debounce — only fires when user pauses
+                searchTimer = setTimeout(async () => {
+                    // Cancel any previous in-flight search request
+                    if (searchAbortController) searchAbortController.abort();
+                    searchAbortController = new AbortController();
+
+                    try {
+                        const res = await fetch(
+                            `${BACKEND_URL}/search?q=${encodeURIComponent(query)}&language=${currentLang}`,
+                            {
+                                method: 'GET',
+                                headers: { 'Accept': 'application/json' },
+                                signal: searchAbortController.signal,
+                                cache: 'no-cache'
+                            }
+                        );
+
+                        if (!res.ok) throw new Error(`Search failed: ${res.status}`);
+                        const data = await res.json();
+                        renderSearchResults(data.articles || []);
+
+                    } catch (err) {
+                        // Ignore aborted requests (user kept typing)
+                        if (err.name === 'AbortError') return;
+                        console.error('Search error:', err);
+                        // Graceful fallback: search already-loaded articles if backend fails
+                        const combined = [...(allArticles.home || []), ...(allArticles.quick || [])];
+                        const q = query.toLowerCase();
+                        const fallback = combined.filter(a =>
+                            (a.title || '').toLowerCase().includes(q) ||
+                            (a.description || a.desc || '').toLowerCase().includes(q)
+                        );
+                        if (fallback.length) {
+                            renderSearchResults(fallback);
+                        } else {
+                            list.innerHTML = '<div class="loading">Search unavailable. Please try again.</div>';
+                        }
                     }
-                    
-                    list.innerHTML = results.slice(0, 20).map(a => {
-                        const imgSrc = a.urlToImage || a.img || PLACEHOLDER_CARD;
-                        const title = (a.title || 'Untitled').substring(0, 150);
-                        const source = typeof a.source === 'string' ? a.source : (a.source?.name || 'Source');
-                        const url = safeUrl(a.url);
-                        const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
-                        
-                        return `
-                            <div class="news-card" onclick="window.open('${url}', '_blank')">
-                                <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
-                                <div class="news-content">
-                                    <div class="news-title">${title}</div>
-                                    <div class="news-meta">
-                                        <span class="source-tag">${source}</span>
-                                        <span>${date}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                }, 400);
+                }, 600);
             });
         }
         
@@ -1434,4 +1483,4 @@
         console.log('✅ Updates v1.0.0 Initialized | Language:', currentLang, '| Theme:', localStorage.getItem('theme') || 'light');
     </script>
 </body>
-</html>
+                    </html>
