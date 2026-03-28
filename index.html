@@ -631,6 +631,83 @@
             .reel-title { font-size: 1.6rem; }
             .reel-text { font-size: 1rem; }
         }
+
+        /* === Settings Row Layout === */
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-label {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .settings-label span {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: var(--text-meta);
+        }
+
+        /* === ON/OFF Toggle Switch === */
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--border-color);
+            border-radius: 28px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .toggle-track::before {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .toggle-switch input:checked + .toggle-track { background: var(--accent-color); }
+        .toggle-switch input:checked + .toggle-track::before { transform: translateX(24px); }
+
+        /* === Language Select (no flags) === */
+        .settings-select {
+            padding: 0.5rem 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            max-width: 160px;
+        }
+        .settings-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
     </style>
 </head>
 
@@ -738,32 +815,41 @@
         <div class="modal-content">
             <span class="close-modal" onclick="closeModal('settings')">&times;</span>
             <div class="modal-header">⚙️ Settings</div>
-            
-            <div style="margin-bottom: 1.5rem;">
-                <label style="display:block; margin-bottom: 0.5rem; font-weight:600; color: var(--text-primary);">🌙 Dark Mode</label>
-                <button onclick="toggleDarkMode()" id="themeBtn" class="contact-btn" style="width:100%;">Toggle Theme</button>
+
+            <!-- Dark Mode Row -->
+            <div class="settings-row">
+                <div class="settings-label">
+                    🌙 Dark Mode
+                    <span>Switch between light and dark theme</span>
+                </div>
+                <label class="toggle-switch" aria-label="Toggle dark mode">
+                    <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this.checked)">
+                    <span class="toggle-track"></span>
+                </label>
             </div>
-            
-            <div style="margin-bottom: 1.5rem;">
-                <label style="display:block; margin-bottom: 0.5rem; font-weight:600; color: var(--text-primary);">🌍 News Language</label>
-                <select id="langSelect" class="lang-selector" onchange="changeLanguage()">
-                    <option value="en">🇬🇧 English</option>
-                    <option value="hi">🇮🇳 Hindi (हिंदी)</option>
-                    <option value="es">🇪🇸 Spanish (Español)</option>
-                    <option value="fr">🇫🇷 French (Français)</option>
-                    <option value="de">🇩🇪 German (Deutsch)</option>
-                    <option value="ar">🇸🇦 Arabic (العربية)</option>
-                    <option value="pt">🇵🇹 Portuguese (Português)</option>
-                    <option value="ja">🇯🇵 Japanese (日本語)</option>
-                    <option value="zh">🇨🇳 Chinese (中文)</option>
-                    <option value="ru">🇷🇺 Russian (Русский)</option>
-                    <option value="it">🇮🇹 Italian (Italiano)</option>
-                    <option value="ko">🇰🇷 Korean (한국어)</option>
+
+            <!-- Language Row -->
+            <div class="settings-row">
+                <div class="settings-label">
+                    🌍 News Language
+                    <span>Refreshes news in selected language</span>
+                </div>
+                <select id="langSelect" class="settings-select" onchange="changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                    <option value="es">Spanish (Español)</option>
+                    <option value="fr">French (Français)</option>
+                    <option value="de">German (Deutsch)</option>
+                    <option value="ar">Arabic (العربية)</option>
+                    <option value="pt">Portuguese (Português)</option>
+                    <option value="ja">Japanese (日本語)</option>
+                    <option value="zh">Chinese (中文)</option>
+                    <option value="ru">Russian (Русский)</option>
+                    <option value="it">Italian (Italiano)</option>
+                    <option value="ko">Korean (한국어)</option>
                 </select>
-                <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
-                    News will automatically refresh in your selected language
-                </p>
             </div>
+
         </div>
     </div>
     
@@ -989,17 +1075,19 @@
         }
         
         // === THEME LOGIC ===
-        function toggleDarkMode() {
-            const body = document.body;
-            const isDark = body.getAttribute('data-theme') === 'dark';
-            const newTheme = isDark ? 'light' : 'dark';
-            body.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
+        // toggleDarkMode(checked) — called by the ON/OFF switch.
+        // Also callable without argument to sync from localStorage on init.
+        function toggleDarkMode(checked) {
+            const isDark = (typeof checked === 'boolean') ? checked : (localStorage.getItem('theme') === 'dark');
+            document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            // Keep the switch in sync (handles both programmatic calls and page load)
+            const toggle = document.getElementById('darkModeToggle');
+            if (toggle) toggle.checked = isDark;
         }
-        
-        if (localStorage.getItem('theme') === 'dark') {
-            document.body.setAttribute('data-theme', 'dark');
-        }
+
+        // Apply saved theme on page load and sync toggle switch
+        toggleDarkMode(localStorage.getItem('theme') === 'dark');
         
         // === SUMMARY HELPER (60 words max) ===
         function getSummary(text) {
@@ -1483,4 +1571,4 @@
         console.log('✅ Updates v1.0.0 Initialized | Language:', currentLang, '| Theme:', localStorage.getItem('theme') || 'light');
     </script>
 </body>
-                    </html>
+</html>
