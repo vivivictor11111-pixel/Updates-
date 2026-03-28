@@ -129,6 +129,10 @@ function dedupAndRegister(articles) {
 // ============================================
 // CACHE MANAGEMENT
 // ============================================
+// Bug5 fix: newsCache eviction now uses MAX_CACHE_SIZE (was hardcoded 150/75)
+const NEWS_CACHE_MAX  = Math.max(50, Math.floor(MAX_CACHE_SIZE / 20));
+const NEWS_CACHE_TRIM = Math.floor(NEWS_CACHE_MAX / 2);
+
 function cleanOldCache() {
   const now = Date.now();
 
@@ -142,10 +146,10 @@ function cleanOldCache() {
     for (const [hash] of toDelete) seenArticlesGlobal.delete(hash);
   }
 
-  if (newsCache.size > 150) {
+  if (newsCache.size > NEWS_CACHE_MAX) {
     const entries = Array.from(newsCache.entries()).sort((a, b) => b[1].timestamp - a[1].timestamp);
     newsCache.clear();
-    entries.slice(0, 75).forEach(([k, v]) => newsCache.set(k, v));
+    entries.slice(0, NEWS_CACHE_TRIM).forEach(([k, v]) => newsCache.set(k, v));
   }
 }
 setInterval(cleanOldCache, 10 * 60 * 1000).unref();
@@ -287,14 +291,20 @@ app.use((_req, res, next) => {
 
 app.use((req, res, next) => {
   const orig = res.json.bind(res);
+  // Bug6 fix: wrapped orig(body) in try/catch to handle circular JSON or serialization errors
   res.json = (body) => {
-    res.setHeader('X-Response-Time', `${Date.now() - (res.locals._startTime || Date.now())}ms`);
-    // Public news data can be safely cached for a short period.
-    // Private/sensitive endpoints should override this per-route if needed.
-    const isSearchOrHealth = req.path === '/health' || req.path.startsWith('/api/search');
-    res.setHeader('Cache-Control', isSearchOrHealth ? 'no-store' : 'public, max-age=300, stale-while-revalidate=600');
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    return orig(body);
+    try {
+      res.setHeader('X-Response-Time', `${Date.now() - (res.locals._startTime || Date.now())}ms`);
+      // Public news data can be safely cached for a short period.
+      // Private/sensitive endpoints should override this per-route if needed.
+      const isSearchOrHealth = req.path === '/health' || req.path.startsWith('/api/search');
+      res.setHeader('Cache-Control', isSearchOrHealth ? 'no-store' : 'public, max-age=300, stale-while-revalidate=600');
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return orig(body);
+    } catch (err) {
+      console.error('[res.json error]', err.message);
+      return orig({ error: 'Response serialization failed' });
+    }
   };
   next();
 });
@@ -576,10 +586,12 @@ app.get('/api/newsapi', globalLimiter, apiLimiter, (req, res) =>
   )
 );
 
-// GNews
+// GNews — Bug2 fix: use local variable instead of mutating req.query
 app.get('/api/gnews', globalLimiter, apiLimiter, (req, res) => {
-  req.query.language = req.query.lang || req.query.language;
-  return handleSingleAPI(req, res, 'gnews',
+  const lang = req.query.lang || req.query.language;
+  return handleSingleAPI(
+    { ...req, query: { ...req.query, language: lang } },
+    res, 'gnews',
     (c, l) => `https://gnews.io/api/v4/top-headlines?country=${c}&lang=${l}&apikey=${API_KEYS.gnews}&max=100`,
     d => d.articles || []
   );
