@@ -289,7 +289,10 @@ app.use((_req, res, next) => {
   const orig = res.json.bind(res);
   res.json = (body) => {
     res.setHeader('X-Response-Time', `${Date.now() - (res.locals._startTime || Date.now())}ms`);
-    res.setHeader('Cache-Control', 'no-store');
+    // Public news data can be safely cached for a short period.
+    // Private/sensitive endpoints should override this per-route if needed.
+    const isSearchOrHealth = req.path === '/health' || req.path.startsWith('/api/search');
+    res.setHeader('Cache-Control', isSearchOrHealth ? 'no-store' : 'public, max-age=300, stale-while-revalidate=600');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     return orig(body);
   };
@@ -625,8 +628,8 @@ app.get('/api/search', globalLimiter, searchLimiter, async (req, res) => {
   const query    = validateSearchQuery(req.query.q);
   const { language } = validateInput('in', req.query.language);
 
-  if (!query || query.length < 2) {
-    return res.status(400).json({ error: 'Search query must be at least 2 characters' });
+  if (!query || query.length < 3) {
+    return res.status(400).json({ error: 'Search query must be at least 3 characters' });
   }
 
   const cacheKey = `search_${query}_${language}`;
