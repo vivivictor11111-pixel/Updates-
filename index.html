@@ -903,6 +903,19 @@
             window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_blank');
         }
         
+        // === PLACEHOLDER IMAGES (self-hosted data URIs — no third-party dependency) ===
+        const PLACEHOLDER_CARD = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='280'%3E%3Crect fill='%233b82f6' width='400' height='280'/%3E%3Ctext x='50%25' y='45%25' dominant-baseline='middle' text-anchor='middle' font-size='36' fill='white'%3E📰%3C/text%3E%3Ctext x='50%25' y='65%25' dominant-baseline='middle' text-anchor='middle' font-size='16' fill='rgba(255,255,255,0.8)' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
+        const PLACEHOLDER_REEL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Crect fill='%231e3a8a' width='400' height='600'/%3E%3Ctext x='50%25' y='45%25' dominant-baseline='middle' text-anchor='middle' font-size='48' fill='white'%3E📰%3C/text%3E%3Ctext x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-size='18' fill='rgba(255,255,255,0.8)' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
+
+        // === XSS-SAFE URL HELPER ===
+        // Ensures only safe https:// URLs are ever injected into onclick handlers
+        function safeUrl(url) {
+            if (typeof url !== 'string') return '#';
+            const trimmed = url.trim();
+            if (/^https:\/\//i.test(trimmed)) return trimmed.replace(/'/g, '%27').replace(/"/g, '%22');
+            return '#';
+        }
+
         // === CORE UI LOGIC ===
         const menuBtn = document.getElementById('menuBtn');
         const sidebar = document.getElementById('sidebar');
@@ -1153,11 +1166,11 @@
             
             // Home: Top 10 trending
             list.innerHTML = articles.home.map((a, i) => {
-                const imgSrc = a.urlToImage || a.img || 'https://via.placeholder.com/400x280/3b82f6/ffffff?text=No+Image';
+                const imgSrc = a.urlToImage || a.img || PLACEHOLDER_CARD;
                 const title = (a.title || 'Untitled Article').substring(0, 150);
                 const summary = getSummary(a.description || a.desc || '');
                 const source = typeof a.source === 'string' ? a.source : (a.source?.name || 'Source');
-                const url = a.url || '#';
+                const url = safeUrl(a.url);
                 const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
                 
                 return `
@@ -1166,7 +1179,7 @@
                              class="news-image" 
                              alt="${title}"
                              loading="lazy"
-                             onerror="this.onerror=null; this.src='https://via.placeholder.com/400x280/3b82f6/ffffff?text=No+Image';">
+                             onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
                         <div class="news-content">
                             <div class="news-title">${title}</div>
                             <div class="news-summary">${summary}</div>
@@ -1184,11 +1197,11 @@
                 reels.innerHTML = '<div class="loading" style="color:white;">No quick news available. Try refreshing.</div>';
             } else {
                 reels.innerHTML = articles.quick.map((a, idx) => {
-                    const imgSrc = a.urlToImage || a.img || 'https://via.placeholder.com/400x600/1e3a8a/ffffff?text=No+Image';
+                    const imgSrc = a.urlToImage || a.img || PLACEHOLDER_REEL;
                     const title = (a.title || 'Untitled Article').substring(0, 120);
                     const summary = getSummary(a.description || a.desc || '');
                     const source = typeof a.source === 'string' ? a.source : (a.source?.name || 'Source');
-                    const url = a.url || '#';
+                    const url = safeUrl(a.url);
                     
                     return `
                         <div class="reel" data-idx="${idx}">
@@ -1196,7 +1209,7 @@
                                  class="reel-bg-image" 
                                  alt="${title}"
                                  loading="lazy"
-                                 onerror="this.onerror=null; this.src='https://via.placeholder.com/400x600/1e3a8a/ffffff?text=No+Image';">
+                                 onerror="this.onerror=null; this.src=PLACEHOLDER_REEL;">
                             <div class="reel-content-overlay" onclick="window.open('${url}', '_blank')">
                                 <span class="reel-source">${source}</span>
                                 <div class="reel-title">${title}</div>
@@ -1308,15 +1321,15 @@
                     }
                     
                     list.innerHTML = results.slice(0, 20).map(a => {
-                        const imgSrc = a.urlToImage || a.img || 'https://via.placeholder.com/400x280/3b82f6/ffffff?text=No+Image';
+                        const imgSrc = a.urlToImage || a.img || PLACEHOLDER_CARD;
                         const title = (a.title || 'Untitled').substring(0, 150);
                         const source = typeof a.source === 'string' ? a.source : (a.source?.name || 'Source');
-                        const url = a.url || '#';
+                        const url = safeUrl(a.url);
                         const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
                         
                         return `
                             <div class="news-card" onclick="window.open('${url}', '_blank')">
-                                <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x280/3b82f6/ffffff?text=No+Image';">
+                                <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
                                 <div class="news-content">
                                     <div class="news-title">${title}</div>
                                     <div class="news-meta">
@@ -1349,7 +1362,7 @@
             list.innerHTML = bookmarks.map(a => {
                 const title = (a.title || 'Untitled').substring(0, 150);
                 const source = typeof a.source === 'string' ? a.source : (a.source?.name || 'Source');
-                const url = a.url || '#';
+                const url = safeUrl(a.url);
                 
                 return `
                     <div class="news-card" onclick="window.open('${url}', '_blank')">
@@ -1396,6 +1409,22 @@
             }, 250);
         });
         
+        // === RENDER.COM KEEP-ALIVE PING ===
+        // Render free tier sleeps after 15 min of inactivity.
+        // This silent ping every 10 min keeps the backend awake for active users.
+        function pingBackend() {
+            fetch(`${BACKEND_URL.replace('/api', '')}/health`, {
+                method: 'GET',
+                cache: 'no-cache',
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(r => r.ok ? console.log('✅ Backend alive') : console.warn('⚠️ Backend ping failed'))
+            .catch(() => console.warn('⚠️ Backend unreachable'));
+        }
+        // Ping once on load, then every 10 minutes
+        pingBackend();
+        setInterval(pingBackend, 10 * 60 * 1000);
+
         // === INIT ===
         document.getElementById('langSelect').value = currentLang;
         
