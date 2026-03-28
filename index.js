@@ -285,7 +285,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
   const orig = res.json.bind(res);
   res.json = (body) => {
     res.setHeader('X-Response-Time', `${Date.now() - (res.locals._startTime || Date.now())}ms`);
