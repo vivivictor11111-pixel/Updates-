@@ -1,0 +1,64 @@
+# =============================================================================
+# _redirects — trusted-news-updates.netlify.app
+# Advanced routing rules for Netlify edge network
+# Maintained by: VIC Team
+# Last updated: 2026-03-30
+# Docs: https://docs.netlify.com/routing/redirects/
+# =============================================================================
+
+
+# [1] FORCE HTTPS — Strip HTTP at edge before any content is served
+#     301! = permanent + forced, overrides any conflicting rule
+http://trusted-news-updates.netlify.app/*         https://trusted-news-updates.netlify.app/:splat   301!
+http://main--trusted-news-updates.netlify.app/*   https://trusted-news-updates.netlify.app/:splat   301!
+
+
+# [2] CANONICAL DOMAIN — Kill duplicate branch deploy URLs
+#     Prevents duplicate content being indexed by Google (critical for AdSense)
+https://main--trusted-news-updates.netlify.app/*  https://trusted-news-updates.netlify.app/:splat   301!
+
+
+# [3] LEGACY FILE SUPPORT
+#     If Updates_.html is ever renamed to index.html, old bookmarks still work
+/Updates_.html   /   301
+
+
+# [4] CLEAN URLs — AdSense required pages (privacy + about)
+#     Allows /privacy and /about to work without .html extension
+#     These are 200 rewrites — URL stays clean in browser
+/privacy    /privacy.html   200
+/about      /about.html     200
+/privacy/   /privacy.html   200
+/about/     /about.html     200
+
+
+# [5] TRAILING SLASH NORMALIZATION
+#     /about and /about/ treated as same page — prevents duplicate indexing
+//*   /:splat   301
+
+
+# [6] ATTACK PATH BLOCKING
+#     Returns 404 for common vulnerability scanner targets
+#     Bots never reach your backend — blocked at Netlify edge
+/.env                   /404   404
+/.env.local             /404   404
+/.git/*                 /404   404
+/wp-admin/*             /404   404
+/wp-login.php           /404   404
+/phpinfo.php            /404   404
+/admin/*                /404   404
+/.htaccess              /404   404
+/config.php             /404   404
+/server-status          /404   404
+
+
+# [7] API PROXY — Uncomment + fill in your Render URL to hide backend from browser
+#     Once active: frontend calls /api/* instead of full Render URL
+#     Hides backend origin entirely from network tab
+# /api/*   https://backend-ml60.onrender.com/api/:splat   200
+
+
+# [8] SPA FALLBACK — MUST remain the last rule
+#     Netlify processes rules top-to-bottom, first match wins
+#     This catches every unmatched path and serves your app (200 = no redirect)
+/*   /Updates_.html   200
