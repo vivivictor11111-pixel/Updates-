@@ -19,6 +19,8 @@
     <meta property="og:title" content="Updates — Cybersecurity & Privacy News">
     <meta property="og:description" content="Fast, accurate cybersecurity and privacy news aggregated from trusted global sources. No tracking. No ads. Just news.">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://trusted-news-updates.netlify.app/">
+    <link rel="canonical" href="https://trusted-news-updates.netlify.app/">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Updates — Cybersecurity & Privacy News">
     <meta name="twitter:description" content="Stay informed with the latest cybersecurity, privacy, and digital safety news from trusted sources worldwide.">
@@ -295,6 +297,22 @@
             transform: translateY(-5px);
             box-shadow: var(--shadow-md);
             border-color: var(--accent-color);
+        }
+
+        /* === Bookmark Button on Cards === */
+        .card-bookmark-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 2px 4px;
+            border-radius: 5px;
+            transition: transform 0.2s ease;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .card-bookmark-btn:hover {
+            transform: scale(1.2);
         }
         
         .news-image {
@@ -732,10 +750,10 @@
             <h2>Updates Menu</h2>
         </div>
         <ul class="sidebar-menu">
-            <li><a href="#" onclick="openModal('settings'); return false;"><span class="icon">⚙️</span> Settings</a></li>
-            <li><a href="#" onclick="openModal('help'); return false;"><span class="icon">❓</span> Help & Support</a></li>
-            <li><a href="#" onclick="openModal('about'); return false;"><span class="icon">ℹ️</span> About Updates</a></li>
-            <li><a href="#" onclick="refreshNews(); return false;"><span class="icon">🔄</span> Refresh News</a></li>
+            <li><a href="#" onclick="openModal('settings'); return false;" rel="noopener"><span class="icon">⚙️</span> Settings</a></li>
+            <li><a href="#" onclick="openModal('help'); return false;" rel="noopener"><span class="icon">❓</span> Help & Support</a></li>
+            <li><a href="#" onclick="openModal('about'); return false;" rel="noopener"><span class="icon">ℹ️</span> About Updates</a></li>
+            <li><a href="#" onclick="refreshNews(); return false;" rel="noopener"><span class="icon">🔄</span> Refresh News</a></li>
         </ul>
     </div>
     
@@ -926,7 +944,7 @@
                 <h4 style="color: var(--accent-color); margin-bottom: 0.8rem; font-size: 1.1rem;">📊 Platform Statistics</h4>
                 <p style="color: var(--text-secondary); line-height: 1.8; font-size: 0.95rem;">
                     <strong>Developer:</strong> VIC Team<br>
-                    <strong>Version:</strong> 2.0.0 (Production)<br>
+                    <strong>Version:</strong> 1.0.0 (Production)<br>
                     <strong>Release Date:</strong> January 2026<br>
                     <strong>Backend APIs:</strong> 5 Premium Sources<br>
                     <strong>Supported Languages:</strong> 12 Global Languages<br>
@@ -961,6 +979,9 @@
     
     <script>
         // === CONFIGURATION ===
+        // BACKEND_URL: Currently pointing directly at Render.
+        // When you're ready, uncomment Rule [7] in _redirects and change this to '/api'
+        // to proxy through Netlify — hides your Render URL from the browser entirely.
         const BACKEND_URL = 'https://backend-ml60.onrender.com/api';
         const CACHE_TTL = 30 * 60 * 1000; // 30 Minutes
         let currentLang = localStorage.getItem('lang') || 'en';
@@ -980,8 +1001,18 @@
         const PLACEHOLDER_CARD = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='280'%3E%3Crect fill='%233b82f6' width='400' height='280'/%3E%3Ctext x='50%25' y='45%25' dominant-baseline='middle' text-anchor='middle' font-size='36' fill='white'%3E📰%3C/text%3E%3Ctext x='50%25' y='65%25' dominant-baseline='middle' text-anchor='middle' font-size='16' fill='rgba(255,255,255,0.8)' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
         const PLACEHOLDER_REEL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Crect fill='%231e3a8a' width='400' height='600'/%3E%3Ctext x='50%25' y='45%25' dominant-baseline='middle' text-anchor='middle' font-size='48' fill='white'%3E📰%3C/text%3E%3Ctext x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-size='18' fill='rgba(255,255,255,0.8)' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
 
-        // === XSS-SAFE HTML ESCAPE HELPER ===
-        // Fix: escapes title/summary before injecting into HTML attributes or innerHTML
+        // === XSS-SAFE URL HELPER ===
+        // Ensures only safe https:// URLs are ever injected into onclick handlers
+        function safeUrl(url) {
+            if (typeof url !== 'string') return '#';
+            const trimmed = url.trim();
+            if (/^https:\/\//i.test(trimmed)) return trimmed.replace(/'/g, '%27').replace(/"/g, '%22');
+            return '#';
+        }
+
+        // === HTML ESCAPE HELPER ===
+        // Escapes article titles/sources before injecting into innerHTML
+        // Prevents XSS via malicious article content from news APIs
         function escapeHtml(str) {
             if (typeof str !== 'string') return '';
             return str
@@ -992,13 +1023,38 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // === XSS-SAFE URL HELPER ===
-        // Ensures only safe https:// URLs are ever injected into onclick handlers
-        function safeUrl(url) {
-            if (typeof url !== 'string') return '#';
-            const trimmed = url.trim();
-            if (/^https:\/\//i.test(trimmed)) return trimmed.replace(/'/g, '%27').replace(/"/g, '%22');
-            return '#';
+        // === BOOKMARK TOGGLE ===
+        // Adds or removes an article from localStorage bookmarks
+        // Called from bookmark button on each card; stopPropagation prevents card click
+        function toggleBookmark(event, articleJson) {
+            event.stopPropagation();
+            let article;
+            try { article = JSON.parse(decodeURIComponent(articleJson)); } catch(e) { return; }
+
+            let bookmarks = [];
+            try { bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]'); } catch(e) {}
+
+            const idx = bookmarks.findIndex(b => b.url === article.url);
+            const btn = event.currentTarget;
+
+            if (idx === -1) {
+                bookmarks.unshift(article);
+                btn.textContent = '🔖';
+                btn.setAttribute('aria-label', 'Remove bookmark');
+            } else {
+                bookmarks.splice(idx, 1);
+                btn.textContent = '🔖';
+                btn.textContent = '🏷️';
+                btn.setAttribute('aria-label', 'Bookmark article');
+            }
+            localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+        }
+
+        function isBookmarked(url) {
+            try {
+                const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+                return bookmarks.some(b => b.url === url);
+            } catch(e) { return false; }
         }
 
         // === CORE UI LOGIC ===
@@ -1074,14 +1130,18 @@
         }
         
         // === THEME LOGIC ===
+        // toggleDarkMode(checked) — called by the ON/OFF switch.
+        // Also callable without argument to sync from localStorage on init.
         function toggleDarkMode(checked) {
             const isDark = (typeof checked === 'boolean') ? checked : (localStorage.getItem('theme') === 'dark');
             document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            // Keep the switch in sync (handles both programmatic calls and page load)
             const toggle = document.getElementById('darkModeToggle');
             if (toggle) toggle.checked = isDark;
         }
 
+        // Apply saved theme on page load and sync toggle switch
         toggleDarkMode(localStorage.getItem('theme') === 'dark');
         
         // === SUMMARY HELPER (60 words max) ===
@@ -1092,7 +1152,7 @@
             return words.slice(0, 60).join(' ') + '…';
         }
         
-        // === DATA FETCHING - BACKEND v2.0 COMPATIBLE ===
+        // === DATA FETCHING - BACKEND v8.0 COMPATIBLE ===
         async function fetchAllNews(force = false) {
             if (isLanguageChanging) return;
             
@@ -1127,6 +1187,7 @@
                 
                 const results = await Promise.all(promises);
                 
+                // Merge home and quick separately
                 let mergedHome = [];
                 let mergedQuick = [];
                 
@@ -1139,6 +1200,7 @@
                     }
                 });
                 
+                // Sort by date
                 const sortByDate = (a, b) => {
                     const dateA = new Date(a.publishedAt || a.date || 0);
                     const dateB = new Date(b.publishedAt || b.date || 0);
@@ -1227,23 +1289,31 @@
             return list.filter(a => {
                 const text = `${a.title || ''} ${a.description || a.desc || ''}`.slice(0, 400);
                 const detected = detectClientLanguage(text, lang);
+                // Medium strict: drop only when confidently different language
                 if (detected === lang) return true;
+                // keep if text is very short or generic (uncertain)
                 if (text.length < 80) return true;
                 return false;
             });
         }
 
         // === SECURITY & PRIVACY CONTENT FILTER ===
+        // Filters articles on the DISPLAY layer only — backend still fetches all news
+        // so no API quota is wasted. Only articles relevant to the site's niche are shown.
         const SECURITY_KEYWORDS = [
+            // Cybersecurity core
             'hack','hacker','hacking','cyber','cybersecurity','malware','ransomware',
             'phishing','breach','data breach','exploit','vulnerability','cve','zero-day',
             'zero day','backdoor','trojan','spyware','adware','botnet','ddos','infosec',
+            // Privacy & surveillance
             'privacy','surveillance','tracking','spying','wiretap','gdpr','data leak',
             'personal data','biometric','facial recognition','encryption','vpn',
             'anonymous','anonymity','tor','whistleblower','nsa','gchq','signal',
+            // Security products & events
             'antivirus','firewall','patch','security update','two-factor','2fa','mfa',
             'password','credential','identity theft','scam','fraud','deepfake',
             'disinformation','misinformation','dark web','cryptocurrency','crypto scam',
+            // Tech & regulation
             'apple security','google security','microsoft security','android security',
             'ios security','security flaw','data protection','ai safety','openai safety',
             'social engineering','insider threat','security researcher','bug bounty'
@@ -1261,6 +1331,8 @@
         function filterForNiche(articles) {
             if (!Array.isArray(articles) || !articles.length) return articles;
             const filtered = articles.filter(isSecurityArticle);
+            // If filter returns very few results (< 3), show all to avoid empty screen
+            // This protects against low-traffic days with free API limits
             return filtered.length >= 3 ? filtered : articles;
         }
 
@@ -1274,33 +1346,38 @@
                 return;
             }
             
-            // Apply niche filter then language filter before rendering
-            const filteredHome  = filterArticlesByClientLanguage(filterForNiche(articles.home  || []), currentLang);
-            const filteredQuick = filterArticlesByClientLanguage(filterForNiche(articles.quick || []), currentLang);
+            // Apply security/privacy niche filter before rendering
+            const filteredHome = filterForNiche(articles.home || []);
+            const filteredQuick = filterForNiche(articles.quick || []);
 
             // Home: Top 10 trending
             list.innerHTML = filteredHome.map((a, i) => {
                 const imgSrc = a.urlToImage || a.img || PLACEHOLDER_CARD;
-                // Fix: escape title before injecting into alt attribute and innerHTML
-                const title   = escapeHtml((a.title || 'Untitled Article').substring(0, 150));
+                const title = escapeHtml((a.title || 'Untitled Article').substring(0, 150));
                 const summary = escapeHtml(getSummary(a.description || a.desc || ''));
-                const source  = escapeHtml(typeof a.source === 'string' ? a.source : (a.source?.name || 'Source'));
-                const url     = safeUrl(a.url);
-                const date    = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
+                const source = escapeHtml(typeof a.source === 'string' ? a.source : (a.source?.name || 'Source'));
+                const url = safeUrl(a.url);
+                const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
+                const bookmarked = isBookmarked(a.url);
+                const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
                 
                 return `
-                    <div class="news-card" onclick="window.open('${url}', '_blank')">
+                    <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
                         <img src="${imgSrc}" 
                              class="news-image" 
                              alt="${title}"
                              loading="lazy"
-                             onerror="this.onerror=null; this.src='${PLACEHOLDER_CARD}';">
+                             onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
                         <div class="news-content">
                             <div class="news-title">${title}</div>
                             <div class="news-summary">${summary}</div>
                             <div class="news-meta">
                                 <span class="source-tag">${source}</span>
                                 <span>${date}</span>
+                                <button class="card-bookmark-btn" aria-label="${bookmarked ? 'Remove bookmark' : 'Bookmark article'}"
+                                    onclick="toggleBookmark(event, '${articleData}')">
+                                    ${bookmarked ? '🔖' : '🏷️'}
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1312,12 +1389,11 @@
                 reels.innerHTML = '<div class="loading" style="color:white;">No quick news available. Try refreshing.</div>';
             } else {
                 reels.innerHTML = filteredQuick.map((a, idx) => {
-                    const imgSrc  = a.urlToImage || a.img || PLACEHOLDER_REEL;
-                    // Fix: escape title/summary/source before injecting into innerHTML
-                    const title   = escapeHtml((a.title || 'Untitled Article').substring(0, 120));
+                    const imgSrc = a.urlToImage || a.img || PLACEHOLDER_REEL;
+                    const title = escapeHtml((a.title || 'Untitled Article').substring(0, 120));
                     const summary = escapeHtml(getSummary(a.description || a.desc || ''));
-                    const source  = escapeHtml(typeof a.source === 'string' ? a.source : (a.source?.name || 'Source'));
-                    const url     = safeUrl(a.url);
+                    const source = escapeHtml(typeof a.source === 'string' ? a.source : (a.source?.name || 'Source'));
+                    const url = safeUrl(a.url);
                     
                     return `
                         <div class="reel" data-idx="${idx}">
@@ -1325,8 +1401,8 @@
                                  class="reel-bg-image" 
                                  alt="${title}"
                                  loading="lazy"
-                                 onerror="this.onerror=null; this.src='${PLACEHOLDER_REEL}';">
-                            <div class="reel-content-overlay" onclick="window.open('${url}', '_blank')">
+                                 onerror="this.onerror=null; this.src=PLACEHOLDER_REEL;">
+                            <div class="reel-content-overlay" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
                                 <span class="reel-source">${source}</span>
                                 <div class="reel-title">${title}</div>
                                 <div class="reel-text">${summary}</div>
@@ -1341,6 +1417,13 @@
         }
         
         // === ULTRA-SMOOTH REELS SWIPE LOGIC ===
+        // Improvements over previous version:
+        // - scrollIntoView with block:'start' lets the browser's native snap engine
+        //   handle alignment — far smoother than manual scrollTo calculations
+        // - Shorter snap lock (350ms) so rapid swipes feel responsive
+        // - Velocity-sensitive threshold: fast flick = easier trigger
+        // - touchcancel handled to prevent stuck states on interruption
+        // - scroll listener uses longer debounce to avoid fighting snap engine
         const container = document.getElementById('reelsContainer');
         let touchStartY = 0;
         let touchStartX = 0;
@@ -1359,6 +1442,8 @@
             if (isSnapping && !instant) return;
             isSnapping = true;
 
+            // Use scrollIntoView — lets the browser's native scroll engine handle
+            // the animation and snap alignment, which is always smoother than JS
             reels[index].scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
 
             setTimeout(() => { isSnapping = false; }, 350);
@@ -1383,24 +1468,32 @@
                 const dy = touchStartY - touch.clientY;
                 const dx = touchStartX - touch.clientX;
                 const dt = Math.max(Date.now() - touchStartTime, 1);
-                const velocity = Math.abs(dy) / dt;
+                const velocity = Math.abs(dy) / dt; // px/ms
 
+                // Ignore mostly-horizontal swipes (accidental horizontal swipe)
                 if (Math.abs(dx) > Math.abs(dy) * 1.5) return;
 
+                // Velocity-sensitive threshold:
+                // Fast flick (> 0.4px/ms) = only need 20px drag to trigger
+                // Slow drag = need 70px to trigger
                 const threshold = velocity > 0.4 ? 20 : 70;
 
                 if (Math.abs(dy) > threshold) {
                     snapToIndex(dy > 0 ? currentIndex + 1 : currentIndex - 1);
                 } else {
+                    // Snap back to current if swipe wasn't decisive enough
                     snapToIndex(currentIndex);
                 }
             }, { passive: true });
 
+            // Handle interrupted touches (phone call, notification, etc.)
             container.addEventListener('touchcancel', () => {
                 isTouching = false;
                 snapToIndex(currentIndex);
             }, { passive: true });
 
+            // Scroll listener: only fires when user scrolls manually (mouse wheel / trackpad)
+            // Uses longer debounce (300ms) to avoid conflicting with native snap engine
             let scrollTimer;
             container.addEventListener('scroll', () => {
                 if (isSnapping || isTouching) return;
@@ -1408,13 +1501,16 @@
                 scrollTimer = setTimeout(() => {
                     const idx = Math.round(container.scrollTop / container.clientHeight);
                     if (idx !== currentIndex) {
-                        currentIndex = idx;
+                        currentIndex = idx; // just update index, don't re-trigger snap
                     }
                 }, 300);
             }, { passive: true });
         }
         
         // === SEARCH ===
+        // Calls /api/search on the backend — searches across ALL sources, not just loaded articles.
+        // Minimum 3 chars before firing (matches backend validation + protects free API quota).
+        // 600ms debounce so we only fire when the user pauses typing, not on every keystroke.
         let searchTimer;
         let searchAbortController = null;
         const searchInput = document.getElementById('searchInput');
@@ -1427,18 +1523,24 @@
             }
             list.innerHTML = articles.slice(0, 20).map(a => {
                 const imgSrc = a.urlToImage || a.img || PLACEHOLDER_CARD;
-                const title  = escapeHtml((a.title || 'Untitled').substring(0, 150));
+                const title = escapeHtml((a.title || 'Untitled').substring(0, 150));
                 const source = escapeHtml(typeof a.source === 'string' ? a.source : (a.source?.name || 'Source'));
-                const url    = safeUrl(a.url);
-                const date   = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
+                const url = safeUrl(a.url);
+                const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
+                const bookmarked = isBookmarked(a.url);
+                const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
                 return `
-                    <div class="news-card" onclick="window.open('${url}', '_blank')">
-                        <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src='${PLACEHOLDER_CARD}';">
+                    <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
+                        <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
                         <div class="news-content">
                             <div class="news-title">${title}</div>
                             <div class="news-meta">
                                 <span class="source-tag">${source}</span>
                                 <span>${date}</span>
+                                <button class="card-bookmark-btn" aria-label="${bookmarked ? 'Remove bookmark' : 'Bookmark article'}"
+                                    onclick="toggleBookmark(event, '${articleData}')">
+                                    ${bookmarked ? '🔖' : '🏷️'}
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1452,20 +1554,25 @@
                 const query = e.target.value.trim();
                 const list = document.getElementById('searchResults');
 
+                // Clear results if empty
                 if (!query) {
                     list.innerHTML = '<div class="loading">Type something to search...</div>';
                     if (searchAbortController) searchAbortController.abort();
                     return;
                 }
 
+                // Show hint while user is still typing
                 if (query.length < 3) {
                     list.innerHTML = '<div class="loading">Keep typing to search...</div>';
                     return;
                 }
 
+                // Show loading state immediately so user knows something is happening
                 list.innerHTML = '<div class="loading"><div class="loader-wrap"><div class="spinner"></div><div>Searching across all sources...</div></div></div>';
 
+                // 600ms debounce — only fires when user pauses
                 searchTimer = setTimeout(async () => {
+                    // Cancel any previous in-flight search request
                     if (searchAbortController) searchAbortController.abort();
                     searchAbortController = new AbortController();
 
@@ -1485,8 +1592,10 @@
                         renderSearchResults(data.articles || []);
 
                     } catch (err) {
+                        // Ignore aborted requests (user kept typing)
                         if (err.name === 'AbortError') return;
                         console.error('Search error:', err);
+                        // Graceful fallback: search already-loaded articles if backend fails
                         const combined = [...(allArticles.home || []), ...(allArticles.quick || [])];
                         const q = query.toLowerCase();
                         const fallback = combined.filter(a =>
@@ -1519,16 +1628,21 @@
             }
             
             list.innerHTML = bookmarks.map(a => {
-                const title  = escapeHtml((a.title || 'Untitled').substring(0, 150));
+                const title = escapeHtml((a.title || 'Untitled').substring(0, 150));
                 const source = escapeHtml(typeof a.source === 'string' ? a.source : (a.source?.name || 'Source'));
-                const url    = safeUrl(a.url);
+                const url = safeUrl(a.url);
+                const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt }));
                 
                 return `
-                    <div class="news-card" onclick="window.open('${url}', '_blank')">
+                    <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
                         <div class="news-content">
                             <div class="news-title">${title}</div>
                             <div class="news-meta">
                                 <span class="source-tag">${source}</span>
+                                <button class="card-bookmark-btn" aria-label="Remove bookmark"
+                                    onclick="toggleBookmark(event, '${articleData}'); this.closest('.news-card').remove(); if(!document.querySelector('#bookmarksList .news-card')) loadBookmarks();">
+                                    🔖
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1569,6 +1683,8 @@
         });
         
         // === RENDER.COM KEEP-ALIVE PING ===
+        // Render free tier sleeps after 15 min of inactivity.
+        // This silent ping every 10 min keeps the backend awake for active users.
         function pingBackend() {
             fetch(`${BACKEND_URL.replace('/api', '')}/health`, {
                 method: 'GET',
@@ -1578,13 +1694,17 @@
             .then(r => r.ok ? console.log('✅ Backend alive') : console.warn('⚠️ Backend ping failed'))
             .catch(() => console.warn('⚠️ Backend unreachable'));
         }
+        // Ping once on load, then every 10 minutes
         pingBackend();
         setInterval(pingBackend, 10 * 60 * 1000);
 
         // === INIT ===
         document.getElementById('langSelect').value = currentLang;
+        
+        // Fetch news on load
         fetchAllNews();
-        console.log('✅ Updates v2.0.0 Initialized | Language:', currentLang, '| Theme:', localStorage.getItem('theme') || 'light');
+        
+        console.log('✅ Updates v1.1.0 Initialized | Language:', currentLang, '| Theme:', localStorage.getItem('theme') || 'light');
     </script>
 </body>
 </html>
