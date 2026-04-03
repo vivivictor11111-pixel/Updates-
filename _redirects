@@ -2,7 +2,7 @@
 # _redirects — trusted-news-updates.netlify.app
 # Advanced routing rules for Netlify edge network
 # Maintained by: VIC Team
-# Last updated: 2026-03-30
+# Last updated: 2026-04-03
 # Docs: https://docs.netlify.com/routing/redirects/
 # =============================================================================
 
@@ -32,12 +32,7 @@ https://main--trusted-news-updates.netlify.app/*  https://trusted-news-updates.n
 /about/     /about.html     200
 
 
-# [5] TRAILING SLASH NORMALIZATION
-#     /about and /about/ treated as same page — prevents duplicate indexing
-//*   /:splat   301
-
-
-# [6] ATTACK PATH BLOCKING
+# [5] ATTACK PATH BLOCKING
 #     Returns 404 for common vulnerability scanner targets
 #     Bots never reach your backend — blocked at Netlify edge
 /.env                   /404   404
@@ -52,13 +47,13 @@ https://main--trusted-news-updates.netlify.app/*  https://trusted-news-updates.n
 /server-status          /404   404
 
 
-# [7] API PROXY — Uncomment + fill in your Render URL to hide backend from browser
+# [6] API PROXY — Uncomment + fill in your Render URL to hide backend from browser
 #     Once active: frontend calls /api/* instead of full Render URL
 #     Hides backend origin entirely from network tab
 # /api/*   https://backend-ml60.onrender.com/api/:splat   200
 
 
-# [8] SPA FALLBACK — MUST remain the last rule
+# [7] SPA FALLBACK — MUST remain the last rule
 #     Netlify processes rules top-to-bottom, first match wins
 #     This catches every unmatched path and serves your app (200 = no redirect)
 /*   /Updates_.html   200
