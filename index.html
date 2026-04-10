@@ -39,6 +39,8 @@
             --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
             --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
             --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+            /* Font size is controlled by setting font-size on <html> directly via JS.
+               Since all CSS uses rem units, one root change scales the entire UI. */
         }
         
         [data-theme="dark"] {
@@ -284,13 +286,20 @@
         .news-card {
             background: var(--card-bg);
             border-radius: 15px;
-            overflow: hidden;
+            /* overflow:hidden removed — it was clipping the absolute-positioned ⋯ button.
+               The image is clipped individually via border-radius below. */
+            overflow: visible;
             box-shadow: var(--shadow-sm);
             border: 1px solid var(--border-color);
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
             flex-direction: column;
+            position: relative;
+        }
+        /* Clip image to card's top rounded corners individually */
+        .news-card .news-image {
+            border-radius: 15px 15px 0 0;
         }
         
         .news-card:hover {
@@ -733,11 +742,265 @@
             transition: 0.2s;
             max-width: 160px;
         }
-        .settings-select:focus {
-            outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        /* === Settings: Font Size Slider === */
+        .font-size-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
+        .font-size-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 130px;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            cursor: pointer;
+        }
+        .font-size-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .font-size-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .font-size-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            min-width: 46px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* === Three-dot Menu Button on Home/Search Cards === */
+
+        .card-menu-btn {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+            z-index: 5;
+            padding: 0;
+            line-height: 1;
+            letter-spacing: 0;
+        }
+        .card-menu-btn:hover, .card-menu-btn:active {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /* === Three-dot Menu Button on Reels (top-right) === */
+        .reel-menu-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(0,0,0,0.52);
+            border: 1px solid rgba(255,255,255,0.28);
+            color: #fff;
+            font-size: 1.1rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            padding: 0;
+            line-height: 1;
+        }
+        .reel-menu-btn:hover, .reel-menu-btn:active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: scale(1.08);
+        }
+
+        /* === Article Action Dialog (bottom sheet) === */
+        .action-backdrop, .share-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.52);
+            z-index: 2999;
+            display: none;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .action-backdrop.open, .share-backdrop.open { display: block; }
+
+        .article-action-dialog {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.18);
+            z-index: 3000;
+            padding: 1rem 1.5rem 2.2rem;
+            transform: translateY(100%);
+            transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .article-action-dialog.open { transform: translateY(0); }
+
+        .dialog-drag-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            margin: 0 auto 1rem;
+        }
+        .dialog-article-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .dialog-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .dialog-action-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            padding: 1rem 0.5rem;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+        .dialog-action-btn:hover, .dialog-action-btn:active {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+            transform: scale(1.03);
+        }
+        .dialog-action-btn .btn-icon { font-size: 1.55rem; line-height: 1; }
+
+        /* === Share Sheet (bottom sheet) === */
+        .share-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.18);
+            z-index: 3500;
+            padding: 1rem 1.5rem 2.5rem;
+            transform: translateY(100%);
+            transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 62vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .share-sheet.open { transform: translateY(0); }
+        .share-backdrop { z-index: 3499; }
+
+        .share-sheet-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+        .share-sheet-url {
+            font-size: 0.75rem;
+            color: var(--text-meta);
+            margin-bottom: 1.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .share-platforms {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .share-platform-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 0.75rem 0.25rem;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            color: var(--text-primary);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .share-platform-btn:hover, .share-platform-btn:active {
+            transform: scale(1.06);
+            box-shadow: var(--shadow-sm);
+            border-color: var(--accent-color);
+        }
+        .share-platform-btn .sp-icon { font-size: 1.6rem; line-height: 1; }
+        .share-copy-btn {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-color);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+        .share-copy-btn:hover { opacity: 0.88; }
     </style>
 </head>
 
@@ -858,6 +1121,20 @@
                 </label>
             </div>
 
+            <!-- Font Size Row -->
+            <div class="settings-row">
+                <div class="settings-label">
+                    🔤 Font Size
+                    <span id="fontSizeSubLabel">Base: 16px (Medium)</span>
+                </div>
+                <div class="font-size-controls">
+                    <input type="range" class="font-size-slider" id="fontSizeSlider"
+                           min="12" max="22" step="1" value="16"
+                           oninput="applyFontSize(parseInt(this.value))">
+                    <span class="font-size-label" id="fontSizeDisplay">Medium</span>
+                </div>
+            </div>
+
             <!-- Language Row -->
             <div class="settings-row">
                 <div class="settings-label">
@@ -944,7 +1221,7 @@
                 <h4 style="color: var(--accent-color); margin-bottom: 0.8rem; font-size: 1.1rem;">📊 Platform Statistics</h4>
                 <p style="color: var(--text-secondary); line-height: 1.8; font-size: 0.95rem;">
                     <strong>Developer:</strong> VIC Team<br>
-                    <strong>Version:</strong> 1.0.0 (Production)<br>
+                    <strong>Version:</strong> 1.1.1 <br>
                     <strong>Release Date:</strong> January 2026<br>
                     <strong>Backend APIs:</strong> 5 Premium Sources<br>
                     <strong>Supported Languages:</strong> 12 Global Languages<br>
@@ -977,6 +1254,35 @@
         </div>
     </div>
     
+    <!-- Article Action Dialog — triggered by ⋯ button on any article -->
+    <div class="action-backdrop" id="actionBackdrop" onclick="closeActionDialog()"></div>
+    <div class="article-action-dialog" id="articleActionDialog">
+        <div class="dialog-drag-handle"></div>
+        <div class="dialog-article-title" id="dialogArticleTitle"></div>
+        <div class="dialog-actions">
+            <button class="dialog-action-btn" id="dialogSaveBtn" onclick="dialogSave()">
+                <span class="btn-icon" id="dialogSaveIcon">🏷️</span>
+                <span id="dialogSaveLabel">Save</span>
+            </button>
+            <button class="dialog-action-btn" onclick="dialogShare()">
+                <span class="btn-icon">🔗</span>
+                <span>Share</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Share Sheet -->
+    <div class="share-backdrop" id="shareBackdrop" onclick="closeShareSheet()"></div>
+    <div class="share-sheet" id="shareSheet">
+        <div class="dialog-drag-handle"></div>
+        <div class="share-sheet-title" id="shareSheetTitle">Share Article</div>
+        <div class="share-sheet-url" id="shareSheetUrl"></div>
+        <div class="share-platforms" id="sharePlatforms"></div>
+        <button class="share-copy-btn" id="shareCopyBtn" onclick="copyShareLink()">
+            📋 Copy Link
+        </button>
+    </div>
+
     <script>
         // === CONFIGURATION ===
         // BACKEND_URL: Currently pointing directly at Render.
@@ -995,6 +1301,180 @@
             const subject = encodeURIComponent('Updates - Support Request');
             const body = encodeURIComponent('Hello Updates Team,\n\nI need help with:\n\n[Please describe your issue here]\n\nBrowser: ' + navigator.userAgent + '\n\nThank you!');
             window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_blank');
+        }
+
+        // === FONT SIZE ===
+        // Sets font-size on the <html> element. Since every CSS rule in this file uses
+        // rem units, one change here cascades to the ENTIRE UI — nav, cards, modals,
+        // reels, buttons, labels, everything — with zero extra work.
+        // Slider range: 12px (XS) → 22px (XXL), default 16px (browser standard).
+        function getFontSizeLabel(px) {
+            if (px <= 13) return 'XS';
+            if (px <= 15) return 'Small';
+            if (px <= 17) return 'Medium';
+            if (px <= 19) return 'Large';
+            if (px <= 21) return 'XL';
+            return 'XXL';
+        }
+
+        function applyFontSize(px) {
+            if (isNaN(px) || px < 12 || px > 22) return;
+            // This single line scales the entire UI — all rem values recompute from here
+            document.documentElement.style.fontSize = px + 'px';
+            // Persist choice
+            localStorage.setItem('fontSize', px);
+            // Update Settings display labels
+            const label   = getFontSizeLabel(px);
+            const display = document.getElementById('fontSizeDisplay');
+            const sub     = document.getElementById('fontSizeSubLabel');
+            if (display) display.textContent = label;
+            if (sub)     sub.textContent     = 'Base: ' + px + 'px (' + label + ')';
+            // NOTE: slider.value is NOT set here — slider drives applyFontSize,
+            // not the reverse. openModal() syncs slider when Settings opens.
+        }
+
+        // Direct IIFE — script is at bottom of <body>, DOM is fully parsed here.
+        (function initFontSize() {
+            const saved = parseInt(localStorage.getItem('fontSize')) || 16;
+            applyFontSize(saved);
+            const slider = document.getElementById('fontSizeSlider');
+            if (slider) slider.value = saved;
+        })();
+
+        // === ARTICLE ACTION DIALOG (⋯ three-dot menu) ===
+        let _dialogArticle = null;
+
+        function openActionDialog(event, articleData, title, url) {
+            event.stopPropagation();
+            let decoded = {};
+            try { decoded = JSON.parse(decodeURIComponent(articleData)); } catch(e) {}
+            _dialogArticle = {
+                title: decoded.title || title,
+                url:   decoded.url   || url,
+                articleData
+            };
+
+            const titleEl = document.getElementById('dialogArticleTitle');
+            if (titleEl) titleEl.textContent = (_dialogArticle.title || 'Article').substring(0, 120);
+
+            const saved = isBookmarked(_dialogArticle.url);
+            const saveIcon  = document.getElementById('dialogSaveIcon');
+            const saveLabel = document.getElementById('dialogSaveLabel');
+            if (saveIcon)  saveIcon.textContent  = saved ? '🔖' : '🏷️';
+            if (saveLabel) saveLabel.textContent  = saved ? 'Saved' : 'Save';
+
+            document.getElementById('actionBackdrop').classList.add('open');
+            document.getElementById('articleActionDialog').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeActionDialog() {
+            document.getElementById('actionBackdrop').classList.remove('open');
+            document.getElementById('articleActionDialog').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function dialogSave() {
+            if (!_dialogArticle) return;
+            // Reuse existing toggleBookmark with a synthetic event
+            const fakeBtn = document.getElementById('dialogSaveBtn');
+            toggleBookmark({ stopPropagation: () => {}, currentTarget: fakeBtn }, _dialogArticle.articleData);
+            // Refresh dialog button state
+            const saved = isBookmarked(_dialogArticle.url);
+            const saveIcon  = document.getElementById('dialogSaveIcon');
+            const saveLabel = document.getElementById('dialogSaveLabel');
+            if (saveIcon)  saveIcon.textContent  = saved ? '🔖' : '🏷️';
+            if (saveLabel) saveLabel.textContent  = saved ? 'Saved' : 'Save';
+            // Sync the inline bookmark button on the card if it's visible
+            document.querySelectorAll('.card-bookmark-btn').forEach(btn => {
+                const card = btn.closest('.news-card');
+                if (card) {
+                    const menuBtn = card.querySelector('.card-menu-btn');
+                    if (menuBtn) {
+                        const attr = menuBtn.getAttribute('onclick') || '';
+                        if (attr.includes(encodeURIComponent(_dialogArticle.url || ''))) {
+                            btn.textContent = saved ? '🔖' : '🏷️';
+                        }
+                    }
+                }
+            });
+        }
+
+        function dialogShare() {
+            if (!_dialogArticle) return;
+            closeActionDialog();
+            openShareSheet(_dialogArticle.title, _dialogArticle.url);
+        }
+
+        // === SHARE SHEET ===
+        let _shareUrl = '';
+
+        function openShareSheet(title, url) {
+            _shareUrl = url || '';
+            const titleEl = document.getElementById('shareSheetTitle');
+            const urlEl   = document.getElementById('shareSheetUrl');
+            if (titleEl) titleEl.textContent = (title || 'Article').substring(0, 100);
+            if (urlEl)   urlEl.textContent   = _shareUrl;
+
+            const encodedUrl  = encodeURIComponent(_shareUrl);
+            const encodedText = encodeURIComponent((title || 'Check this out') + ' — via Updates');
+
+            const platforms = [
+                { name: 'WhatsApp',   icon: '💬', href: `https://wa.me/?text=${encodedText}%0A${encodedUrl}` },
+                { name: 'Telegram',   icon: '✈️', href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}` },
+                { name: 'Facebook',   icon: '📘', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
+                { name: 'X / Twitter',icon: '🐦', href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}` },
+                { name: 'LinkedIn',   icon: '💼', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+                { name: 'Reddit',     icon: '🟠', href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedText}` },
+                { name: 'Email',      icon: '📧', href: `mailto:?subject=${encodedText}&body=${encodedUrl}` },
+                { name: 'ChatGPT',    icon: '🤖', href: `https://chatgpt.com/?q=${encodedText}%20${encodedUrl}` },
+            ];
+
+            const container = document.getElementById('sharePlatforms');
+            if (container) {
+                container.innerHTML = platforms.map(p => `
+                    <a class="share-platform-btn" href="${p.href}" target="_blank" rel="noopener noreferrer"
+                       onclick="setTimeout(closeShareSheet, 300)">
+                        <span class="sp-icon">${p.icon}</span>
+                        <span>${p.name}</span>
+                    </a>
+                `).join('');
+            }
+
+            const copyBtn = document.getElementById('shareCopyBtn');
+            if (copyBtn) copyBtn.innerHTML = '📋 Copy Link';
+
+            document.getElementById('shareBackdrop').classList.add('open');
+            document.getElementById('shareSheet').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeShareSheet() {
+            document.getElementById('shareBackdrop').classList.remove('open');
+            document.getElementById('shareSheet').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function copyShareLink() {
+            if (!_shareUrl) return;
+            const btn = document.getElementById('shareCopyBtn');
+            const success = () => {
+                if (btn) { btn.innerHTML = '✅ Copied!'; setTimeout(() => { btn.innerHTML = '📋 Copy Link'; }, 2200); }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(_shareUrl).then(success).catch(() => fallbackCopy());
+            } else {
+                fallbackCopy();
+            }
+            function fallbackCopy() {
+                const ta = document.createElement('textarea');
+                ta.value = _shareUrl;
+                ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+                document.body.appendChild(ta);
+                ta.focus(); ta.select();
+                try { document.execCommand('copy'); success(); } catch(e) {}
+                document.body.removeChild(ta);
+            }
         }
         
         // === PLACEHOLDER IMAGES (self-hosted data URIs — no third-party dependency) ===
@@ -1113,6 +1593,16 @@
             sidebar.classList.remove('open');
             overlay.classList.remove('active');
             document.body.style.overflow = 'hidden';
+            // FIX: Sync slider to saved value every time Settings opens
+            if (id === 'settings') {
+                const saved = parseInt(localStorage.getItem('fontSize')) || 16;
+                const slider  = document.getElementById('fontSizeSlider');
+                const display = document.getElementById('fontSizeDisplay');
+                const sub     = document.getElementById('fontSizeSubLabel');
+                if (slider)  slider.value      = saved;
+                if (display) display.textContent = getFontSizeLabel(saved);
+                if (sub)     sub.textContent     = 'Base: ' + saved + 'px (' + getFontSizeLabel(saved) + ')';
+            }
         }
         
         function closeModal(id) {
@@ -1360,6 +1850,7 @@
                 const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
                 const bookmarked = isBookmarked(a.url);
                 const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
+                const safeTitle = title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 
                 return `
                     <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
@@ -1380,6 +1871,8 @@
                                 </button>
                             </div>
                         </div>
+                        <button class="card-menu-btn" aria-label="More options"
+                            onclick="openActionDialog(event,'${articleData}','${safeTitle}','${url}')">⋯</button>
                     </div>
                 `;
             }).join('');
@@ -1394,6 +1887,8 @@
                     const summary = escapeHtml(getSummary(a.description || a.desc || ''));
                     const source = escapeHtml(typeof a.source === 'string' ? a.source : (a.source?.name || 'Source'));
                     const url = safeUrl(a.url);
+                    const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
+                    const safeTitle = title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                     
                     return `
                         <div class="reel" data-idx="${idx}">
@@ -1402,6 +1897,8 @@
                                  alt="${title}"
                                  loading="lazy"
                                  onerror="this.onerror=null; this.src=PLACEHOLDER_REEL;">
+                            <button class="reel-menu-btn" aria-label="More options"
+                                onclick="openActionDialog(event,'${articleData}','${safeTitle}','${url}')">⋯</button>
                             <div class="reel-content-overlay" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
                                 <span class="reel-source">${source}</span>
                                 <div class="reel-title">${title}</div>
@@ -1529,6 +2026,7 @@
                 const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
                 const bookmarked = isBookmarked(a.url);
                 const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
+                const safeTitle = title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                 return `
                     <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
                         <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
@@ -1543,6 +2041,8 @@
                                 </button>
                             </div>
                         </div>
+                        <button class="card-menu-btn" aria-label="More options"
+                            onclick="openActionDialog(event,'${articleData}','${safeTitle}','${url}')">⋯</button>
                     </div>
                 `;
             }).join('');
@@ -1704,7 +2204,7 @@
         // Fetch news on load
         fetchAllNews();
         
-        console.log('✅ Updates v1.1.0 Initialized | Language:', currentLang, '| Theme:', localStorage.getItem('theme') || 'light');
+        console.log('✅ Updates v1.2.3 Initialized | Language:', currentLang, '| Theme:', localStorage.getItem('theme') || 'light');
     </script>
 </body>
-</html>
+    </html>
