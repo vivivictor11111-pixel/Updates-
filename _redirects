@@ -2,7 +2,7 @@
 # _redirects — trusted-news-updates.netlify.app
 # Advanced routing rules for Netlify edge network
 # Maintained by: VIC Team
-# Last updated: 2026-04-03
+# Last updated: 2026-04-21
 # Docs: https://docs.netlify.com/routing/redirects/
 # =============================================================================
 
@@ -19,13 +19,14 @@ https://main--trusted-news-updates.netlify.app/*  https://trusted-news-updates.n
 
 
 # [3] LEGACY FILE SUPPORT
-#     If Updates_.html is ever renamed to index.html, old bookmarks still work
+#     If index.html is ever renamed, old bookmarks still work
 /Updates_.html   /   301
 
 
 # [4] CLEAN URLs — AdSense required pages (privacy + about)
 #     Allows /privacy and /about to work without .html extension
 #     These are 200 rewrites — URL stays clean in browser
+#     NOTE: privacy.html and about.html will be added to fulfill Google AdSense requirements
 /privacy    /privacy.html   200
 /about      /about.html     200
 /privacy/   /privacy.html   200
@@ -47,13 +48,13 @@ https://main--trusted-news-updates.netlify.app/*  https://trusted-news-updates.n
 /server-status          /404   404
 
 
-# [6] API PROXY — Uncomment + fill in your Render URL to hide backend from browser
-#     Once active: frontend calls /api/* instead of full Render URL
-#     Hides backend origin entirely from network tab
-# /api/*   https://backend-ml60.onrender.com/api/:splat   200
+# [6] API PROXY — Hides backend origin entirely from browser network tab
+#     Frontend calls /api/* instead of the full Render URL
+#     Fill in your Render backend URL below before deploying
+# /api/*   https://YOUR-BACKEND.onrender.com/api/:splat   200
 
 
 # [7] SPA FALLBACK — MUST remain the last rule
 #     Netlify processes rules top-to-bottom, first match wins
 #     This catches every unmatched path and serves your app (200 = no redirect)
-/*   /Updates_.html   200
+/*   /index.html   200
