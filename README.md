@@ -1,7 +1,7 @@
 <div align="center">
 
 # 📰 Updates News API
-### Backend Service — v11.2.0
+### Backend Service — v2.0.0
 
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-brightgreen?style=flat-square&logo=node.js)
 ![Express](https://img.shields.io/badge/Express-4.x-lightgrey?style=flat-square&logo=express)
@@ -31,7 +31,7 @@ Built for the **Updates** news app as a personal project.
 | Security | Helmet.js, CORS, express-rate-limit |
 | Performance | Compression, In-memory caching |
 | Config | dotenv |
-| Dev Tools | Nodemon, ESLint, Jest |
+| Dev Tools | Nodemon, ESLint |
 
 ---
 
@@ -59,3 +59,74 @@ Built for the **Updates** news app as a personal project.
 ```bash
 git clone https://github.com/vivivictor11111-pixel/Updates-.git
 cd Updates-
+```
+
+**2. Install dependencies**
+```bash
+npm install
+```
+
+**3. Configure environment**
+```bash
+cp .env.example .env
+# Open .env and fill in your API keys
+```
+
+**4. Run locally**
+```bash
+# Development (auto-restarts on file change)
+npm run dev
+
+# Production
+npm start
+```
+
+---
+
+## 📁 Project Structure
+
+```
+Updates-/
+├── index.js          # Main server entry point
+├── index.html        # Frontend
+├── .env.example      # Environment variable template
+├── .gitignore        # Git ignore rules
+├── package.json      # Dependencies & scripts
+└── _redirects        # Netlify routing rules
+```
+
+---
+
+## ⚙️ Environment Variables
+
+See `.env.example` for the full list. Key variables:
+
+| Variable | Description |
+|---|---|
+| `PORT` | Server port (default: 3000) |
+| `NODE_ENV` | `development` or `production` |
+| `NEWSAPI_KEY` | NewsAPI key |
+| `NEWSDATA_KEY` | NewsData.io key |
+| `GNEWS_KEY` | GNews key |
+| `CURRENTS_KEY` | Currents API key |
+| `WORLDNEWS_KEY` | WorldNews API key |
+| `CACHE_DURATION` | Cache TTL in ms (default: 1800000) |
+| `RATE_LIMIT_WINDOW` | Rate limit window in ms (default: 900000) |
+| `RATE_LIMIT_MAX` | Max requests per window per IP (default: 3000) |
+| `ALLOWED_ORIGINS` | Comma-separated list of allowed CORS origins |
+
+---
+
+## 🔒 Security
+
+- **Helmet.js** — sets secure HTTP headers
+- **CORS** — restricted to allowed origins via `ALLOWED_ORIGINS`
+- **express-rate-limit** — prevents abuse per IP
+- **Input sanitization** — all query parameters validated before use
+- **`.env` never committed** — secrets stay local via `.gitignore`
+
+---
+
+## 📜 License
+
+This project is for **personal use only** by the owner. It is not open-source and is not available for public use, redistribution, or contribution of any kind.
