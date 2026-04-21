@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "echo \"No tests yet\" && exit 0",
+    "test": "echo \"No tests yet\" && exit 1",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"
   },
@@ -33,5 +33,5 @@
     "nodejs"
   ],
   "author": "VIC Team",
-  "license": "MIT"
+  "license": "UNLICENSED"
 }
