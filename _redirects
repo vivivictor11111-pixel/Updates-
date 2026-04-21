@@ -50,8 +50,8 @@ https://main--trusted-news-updates.netlify.app/*  https://trusted-news-updates.n
 
 # [6] API PROXY — Hides backend origin entirely from browser network tab
 #     Frontend calls /api/* instead of the full Render URL
-#     Fill in your Render backend URL below before deploying
-# /api/*   https://YOUR-BACKEND.onrender.com/api/:splat   200
+#     Uncomment the line below to activate and hide your backend from DevTools
+# /api/*   https://backend-ml60.onrender.com/api/:splat   200
 
 
 # [7] SPA FALLBACK — MUST remain the last rule
