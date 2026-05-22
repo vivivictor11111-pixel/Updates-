@@ -80,22 +80,57 @@ function safeHttpsUrl(val, fallback = null) {
   return typeof val === 'string' && /^https:\/\//i.test(val.trim()) ? val.trim() : fallback;
 }
 
+// Detects if a string is a raw JSON blob (e.g. NewsData returns description as
+// a stringified object for some live-score articles like cricket match updates).
+// These must never reach the frontend as article text.
+function isJsonLike(val) {
+  if (typeof val !== 'string') return false;
+  const t = val.trim();
+  return (t.startsWith('{') && t.endsWith('}')) ||
+         (t.startsWith('[') && t.endsWith(']'));
+}
+
+// Strips HTML tags from description text.
+// WorldNews sends n.text as raw HTML (e.g. <p>...</p> <a href=...>).
+// We want plain text only — never HTML markup in article descriptions.
+function stripHtml(val) {
+  if (typeof val !== 'string') return '';
+  return val
+    .replace(/<[^>]*>/g, ' ')   // remove all HTML tags
+    .replace(/&nbsp;/gi, ' ')   // decode common entities
+    .replace(/\s{2,}/g, ' ')    // collapse multiple spaces
+    .trim();
+}
+
 function sanitizeArticle(a) {
   if (!a || typeof a !== 'object') return null;
+
+  const rawTitle = typeof a.title === 'string' ? a.title : '';
+  const rawDesc  = typeof a.description === 'string' ? a.description : '';
+
+  // If the title itself is a JSON blob, the article is malformed — drop it entirely.
+  // This covers live-score "articles" from NewsData that are really data objects.
+  if (isJsonLike(rawTitle)) return null;
+
+  // For description: strip HTML first (WorldNews), then reject if still JSON-like.
+  // Truncate to 500 chars — longer text is never useful as a card summary.
+  const cleanDesc = isJsonLike(rawDesc)
+    ? ''
+    : stripHtml(rawDesc).slice(0, 500);
 
   const sourceName = a.source && typeof a.source === 'object'
     ? sanitizeString(a.source.name)
     : sanitizeString(String(a.source || 'Unknown'));
 
   return {
-    title: sanitizeString(a.title),
-    description: sanitizeString(a.description),
-    url: safeHttpsUrl(a.url, '#'),
-    urlToImage: safeHttpsUrl(a.urlToImage, null),
-    source: { name: sourceName || 'Unknown' },
+    title:       sanitizeString(rawTitle),
+    description: sanitizeString(cleanDesc),
+    url:         safeHttpsUrl(a.url, '#'),
+    urlToImage:  safeHttpsUrl(a.urlToImage, null),
+    source:      { name: sourceName || 'Unknown' },
     publishedAt: typeof (a.publishedAt || a.date) === 'string' ? (a.publishedAt || a.date) : null,
-    ...(a.img ? { img: safeHttpsUrl(a.img, null) } : {}),
-    ...(a.link ? { link: safeHttpsUrl(a.link, '#') } : {})
+    ...(a.img  ? { img:  safeHttpsUrl(a.img,  null) } : {}),
+    ...(a.link ? { link: safeHttpsUrl(a.link, '#')  } : {})
   };
 }
 
