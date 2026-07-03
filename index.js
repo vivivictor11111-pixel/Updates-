@@ -14,6 +14,20 @@ const crypto = require('crypto');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Render.com (and most single-hop PaaS platforms — Cloudflare + Render's own
+// load balancer counts as one hop from Express's perspective) sits in front
+// of this app. Without this, req.ip returns the load balancer's internal IP
+// for every request (rate limiting becomes effectively global/broken), AND
+// any custom code that reads req.headers['x-forwarded-for'] directly is
+// reading a value clients can freely spoof — which is exactly what the old
+// rate-limiter keyGenerator below was doing. Setting trust proxy to 1 tells
+// Express to trust exactly one hop of X-Forwarded-For and populate req.ip
+// with the real client address, verified through Express's own proxy-addr
+// logic rather than trusting the raw header ourselves.
+// Configurable via env in case the proxy topology changes (e.g. adding a CDN
+// in front of Render, which would make this 2 hops instead of 1).
+app.set('trust proxy', parseInt(process.env.TRUST_PROXY_HOPS || '', 10) || 1);
+
 // ============================================
 // CONSTANTS
 // ============================================
@@ -63,9 +77,34 @@ function assertSafeUrl(url) {
 // ============================================
 // ARTICLE OUTPUT SANITIZER
 // ============================================
+
+// Decodes the small set of HTML entities that news APIs commonly send
+// PRE-ENCODED at the source (NewsData/WorldNews have both been observed doing
+// this — e.g. a title arrives as "&#039;Taliban&#039; style" rather than the
+// literal apostrophe). Without this decode step first, sanitizeString()'s own
+// encoding pass below turns "&#039;" into "&amp;#039;" — a visible double-
+// encoding bug the frontend has to work around. This list intentionally covers
+// only named/numeric entities, not a full HTML entity table, since backend
+// code has no DOM to lean on the way the browser-side fix does.
+function decodePreEncodedEntities(val) {
+  if (typeof val !== 'string' || !val) return '';
+  return val
+    .replace(/&amp;/g, '&')
+    .replace(/&#0*39;|&#x27;|&apos;/gi, "'")
+    .replace(/&#0*34;|&#x22;|&quot;/gi, '"')
+    .replace(/&#0*60;|&#x3c;|&lt;/gi, '<')
+    .replace(/&#0*62;|&#x3e;|&gt;/gi, '>')
+    .replace(/&nbsp;/gi, ' ');
+}
+
+// Encodes plain text for safe transport as JSON that the frontend will later
+// inject via innerHTML. Must run exactly ONCE, on already-decoded text — this
+// is the backend's XSS boundary, so the encoding step itself is not optional,
+// only the double-application of it was the bug.
 function sanitizeString(val) {
   if (typeof val !== 'string') return '';
-  return val
+  const decoded = decodePreEncodedEntities(val);
+  return decoded
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -83,23 +122,53 @@ function safeHttpsUrl(val, fallback = null) {
 // Detects if a string is a raw JSON blob (e.g. NewsData returns description as
 // a stringified object for some live-score articles like cricket match updates).
 // These must never reach the frontend as article text.
+//
+// Also catches TRUNCATED JSON blobs — e.g. a description cut off mid-object
+// like '{"_id":"6a449aaed9...' with no closing brace. The original strict
+// startsWith+endsWith check missed these because truncation removes the
+// closing character. This is a real gap confirmed against a live example.
+//
+// Also catches the HTML-entity-ENCODED form of the same problem, e.g.
+// '{&quot;_id&quot;:&quot;6a449aaed9&quot;,...' — some feeds hand us JSON
+// that already went through an encoding pass upstream, so we check for both
+// shapes rather than assuming this always runs after decodePreEncodedEntities.
 function isJsonLike(val) {
   if (typeof val !== 'string') return false;
   const t = val.trim();
-  return (t.startsWith('{') && t.endsWith('}')) ||
-         (t.startsWith('[') && t.endsWith(']'));
+  if (!t) return false;
+  if ((t.startsWith('{') && t.endsWith('}')) ||
+      (t.startsWith('[') && t.endsWith(']'))) return true;
+  const head = t.slice(0, 160);
+  // Plain-JSON key:value fragment near the start (handles truncation)
+  if (/^[{\[]/.test(t) && /"[a-zA-Z_]+"\s*:\s*"/.test(head)) return true;
+  // Entity-encoded JSON key:value fragment near the start
+  if (/^(\{|&quot;\{|\[)/.test(t) && /&quot;[a-zA-Z_]+&quot;\s*:\s*&quot;/.test(head)) return true;
+  // Common structural field names seen in the leaked NewsData/WorldNews blobs,
+  // as a final catch-all regardless of position in the string.
+  if (/"_id"\s*:|&quot;_id&quot;\s*:|"slug"\s*:|&quot;slug&quot;\s*:/.test(t)) return true;
+  return false;
 }
 
 // Strips HTML tags from description text.
 // WorldNews sends n.text as raw HTML (e.g. <p>...</p> <a href=...>).
 // We want plain text only — never HTML markup in article descriptions.
+//
+// Also handles the case where a source truncates/malforms a tag so only the
+// entity-encoded closing bracket survives (e.g. "p&gt;Bengaluru..." instead of
+// "<p>Bengaluru..." — the leading "<" was lost upstream before we ever see it).
+// Decoding entities first lets the normal tag-stripping regex catch it.
 function stripHtml(val) {
   if (typeof val !== 'string') return '';
-  return val
-    .replace(/<[^>]*>/g, ' ')   // remove all HTML tags
-    .replace(/&nbsp;/gi, ' ')   // decode common entities
-    .replace(/\s{2,}/g, ' ')    // collapse multiple spaces
+  const decoded = decodePreEncodedEntities(val);
+  let cleaned = decoded
+    .replace(/<[^>]*>/g, ' ')   // remove all well-formed HTML tags
+    .replace(/\s{2,}/g, ' ')
     .trim();
+  // Fragment left over from a source-side dropped "<" (e.g. "p>Bengaluru").
+  // Only strip at the very start, for common block tag names, so legitimate
+  // sentences starting with those letters are never touched.
+  cleaned = cleaned.replace(/^(p|div|span|br|li|ul|ol|strong|em|b|i)>\s*/i, '');
+  return cleaned.trim();
 }
 
 function sanitizeArticle(a) {
@@ -272,21 +341,40 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
+// NOTE: Express 5 (path-to-regexp v7+) removed support for the bare '*'
+// wildcard used here in Express 4 — it now throws "Missing parameter name"
+// at server startup, crashing the whole process before it can bind a port.
+// Confirmed against Express's official v5 migration guide: wildcards must be
+// named, e.g. '/*splat' or '/{*splat}' (the name is arbitrary). This CORS
+// preflight handler needs to catch every path, including the root, so we use
+// the brace form. If this app is running on Express 4, this syntax also works
+// there since Express 4's router still accepts named-parameter-style paths.
+app.options('/{*splat}', cors(corsOptions));
 
 // ============================================
 // RATE LIMITERS
 // ============================================
+// IPv6-safe key extraction, per express-rate-limit's own documented fix for
+// ERR_ERL_KEY_GEN_IPV6. Bucketing IPv6 addresses by a /56 subnet (their
+// default) rather than the full address prevents a single client from
+// generating unlimited distinct rate-limit buckets by rotating through their
+// ISP-assigned IPv6 range, while still separating genuinely different users.
+const { ipKeyGenerator } = rateLimit;
+
 const globalLimiter = rateLimit({
   windowMs: parseInt(process.env.RATE_LIMIT_WINDOW || '', 10) || 15 * 60 * 1000,
   max: parseInt(process.env.RATE_LIMIT_MAX || '', 10) || 3000,
   message: { error: 'Too many requests. Please try again later.' },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: req =>
-    (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() ||
-    req.headers['x-real-ip'] ||
-    req.ip
+  // IMPORTANT: this reads req.ip, NOT the raw X-Forwarded-For header directly.
+  // req.ip is populated by Express itself using the `trust proxy` setting
+  // above, which validates the header against the known single-hop topology.
+  // The previous version read req.headers['x-forwarded-for'] by hand, which
+  // is fully client-controlled when trust proxy isn't configured — any
+  // client could set an arbitrary value there and get an unlimited personal
+  // rate-limit bucket, defeating the limiter entirely.
+  keyGenerator: (req) => ipKeyGenerator(req.ip || req.socket.remoteAddress || '')
 });
 
 const apiLimiter = rateLimit({
@@ -374,11 +462,12 @@ app.use((_req, res, next) => {
 });
 
 // Privacy-safe request logging
+// req.ip is now correctly populated by Express's own trust-proxy-validated
+// logic (see app.set('trust proxy', ...) above) rather than manually
+// re-parsing X-Forwarded-For here, which duplicated logic and could disagree
+// with what the rate limiter actually used to key requests.
 app.use((req, _res, next) => {
-  const ipRaw =
-    (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() ||
-    req.headers['x-real-ip'] ||
-    req.ip;
+  const ipRaw = req.ip || req.socket.remoteAddress || '';
   const ip = typeof ipRaw === 'string' && ipRaw.includes('.')
     ? ipRaw.slice(0, ipRaw.lastIndexOf('.')) + '.xxx'
     : ipRaw;
