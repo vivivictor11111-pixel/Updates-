@@ -1,0 +1,2827 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+    /* ==========================================================================
+       LOGO LOADER
+       The page now loads YOUR logo file from the repo first. The built-in "U"
+       icon is only used if no logo file can be found.
+
+       >>> Set LOGO_FILE to the exact file name in your repo (case-sensitive,
+           relative to the folder Netlify publishes, e.g. 'logo.png').
+       Bump LOGO_VERSION whenever you replace the file, so phones and browsers
+       drop their cached copy of the old logo/favicon.
+       ========================================================================== */
+    (function () {
+        var LOGO_FILE    = 'logo.png';
+        var LOGO_VERSION = '1';
+        // Tried in order if LOGO_FILE is missing (covers common naming slips)
+        var ALTERNATES   = ['logo.svg', 'logo.webp', 'logo.jpg', 'logo.jpeg', 'Logo.png', 'icon.png', 'favicon.png'];
+        var FALLBACK     = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgo8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2MGE1ZmEiLz4KPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjU2M2ViIi8+CjwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIyMiIgZmlsbD0idXJsKCNnKSIvPgo8cGF0aCBkPSJNMzIgMzB2MjRjMCAxMCA4IDE4IDE4IDE4czE4LTggMTgtMThWMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTYyIDMwbDktOU02MiAzMGw5IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==";
+
+        function apply(src) {
+            var fav   = document.getElementById('faviconLink');
+            var touch = document.getElementById('touchIconLink');
+            var a = document.getElementById('logoImg');
+            var b = document.getElementById('aboutModalLogo');
+            if (fav)   fav.href   = src;
+            if (touch) touch.href = src;
+            if (a) a.src = src;
+            if (b) b.src = src;
+        }
+
+        function probe(list, i) {
+            if (i >= list.length) {
+                console.warn('[Updates] No logo file found (tried: ' + list.join(', ') +
+                             '). Using built-in fallback. Set LOGO_FILE to your repo file name.');
+                apply(FALLBACK);
+                return;
+            }
+            var url = list[i] + '?v=' + LOGO_VERSION;
+            var img = new Image();
+            img.onload  = function () { apply(url); if (i > 0) console.info('[Updates] Logo loaded from ' + list[i] + ' (set LOGO_FILE to this).'); };
+            img.onerror = function () { probe(list, i + 1); };
+            img.src = url;
+        }
+
+        function start() { probe([LOGO_FILE].concat(ALTERNATES), 0); }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', start);
+        } else {
+            start();
+        }
+    })();
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Updates — Cybersecurity & Privacy News</title>
+    
+    <!-- Favicon and Icons -->
+    <link rel="icon" id="faviconLink" href="logo.png">
+    <link rel="apple-touch-icon" id="touchIconLink" href="logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Multi-language font support: Devanagari (Hindi), Arabic, Japanese, Chinese, Korean -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Updates — your trusted source for cybersecurity news, privacy alerts, data breach reports, and digital safety updates. Stay informed with fast, accurate, multilingual security news aggregation.">
+    <meta name="keywords" content="cybersecurity news, privacy news, data breach, hacking news, security updates, digital privacy, infosec, ransomware, malware, VPN news, surveillance news, privacy tools, security alerts, updates news">
+    <meta name="author" content="VIC Team">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Updates — Cybersecurity & Privacy News">
+    <meta property="og:description" content="Fast, accurate cybersecurity and privacy news aggregated from trusted global sources. No tracking. No ads. Just news.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://trusted-news-updates.netlify.app/">
+    <meta property="og:image" content="https://trusted-news-updates.netlify.app/logo.png">
+    <link rel="canonical" href="https://trusted-news-updates.netlify.app/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="https://trusted-news-updates.netlify.app/logo.png">
+    <meta name="twitter:title" content="Updates — Cybersecurity & Privacy News">
+    <meta name="twitter:description" content="Stay informed with the latest cybersecurity, privacy, and digital safety news from trusted sources worldwide.">
+    
+    <style>
+        /* THEME SYSTEM — rebuilt for reliability.
+           Both light and dark are EXPLICIT rules scoped to html[data-theme="..."],
+           not "dark overrides an ambient default". This means switching dark -> light
+           is a real rule change, not relying on the absence of the dark rule, which
+           removes any ordering/specificity ambiguity between the two states. */
+        html {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-meta: #888888;
+            --header-gradient-1: #3b82f6;
+            --header-gradient-2: #2563eb;
+            --border-color: #e5e7eb;
+            --accent-color: #3b82f6;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+            --shadow-lg: 0 10px 30px rgba(0,0,0,0.15);
+            /* Header height — used by main padding and quick page height calc */
+            --header-height: 62px;
+            --nav-height: 60px;
+            /* Font size is controlled by setting font-size on <html> directly via JS.
+               Since all CSS uses rem units, one root change scales the entire UI. */
+        }
+
+        html[data-theme="light"] {
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-meta: #888888;
+            --header-gradient-1: #3b82f6;
+            --header-gradient-2: #2563eb;
+            --border-color: #e5e7eb;
+            --accent-color: #3b82f6;
+        }
+
+        html[data-theme="dark"] {
+            --bg-color: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #c0c0c0;
+            --text-meta: #888888;
+            --header-gradient-1: #1e3a8a;
+            --header-gradient-2: #1e40af;
+            --border-color: #2d2d2d;
+            --accent-color: #60a5fa;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+            background: var(--bg-color);
+            padding-top: var(--header-height); /* offset for fixed header */
+            padding-bottom: var(--nav-height);
+            transition: background 0.3s ease, color 0.3s ease;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* === Header === */
+        header {
+            background: linear-gradient(135deg, var(--header-gradient-1), var(--header-gradient-2));
+            color: #fff;
+            padding: 0.8rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 12px rgba(59, 130, 246, 0.25);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            height: var(--header-height);
+        }
+        
+        .header-left { display: flex; align-items: center; }
+        
+        .menu-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            cursor: pointer;
+            padding: 0;
+            margin-right: 0.8rem;
+            border-radius: 10px;
+            transition: 0.2s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .menu-btn:hover, .menu-btn:active {
+            background: rgba(255,255,255,0.25);
+            transform: scale(1.03);
+        }
+        
+        .header-center {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .logo {
+            height: 42px;
+            width: 42px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            object-fit: contain;
+            cursor: pointer;
+            background: rgba(255,255,255,0.06);
+            padding: 4px;
+        }
+        
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        /* === Sidebar === */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background: var(--card-bg);
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+            transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .sidebar.open { left: 0; }
+        
+        .sidebar-header {
+            background: linear-gradient(135deg, var(--header-gradient-1), var(--header-gradient-2));
+            color: white;
+            padding: 2rem 1.5rem;
+        }
+        
+        .sidebar-header h2 {
+            margin-top: 0.5rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem 1.5rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .sidebar-menu a:active {
+            background: var(--bg-color);
+        }
+        
+        .sidebar-menu a:hover {
+            background: var(--bg-color);
+            padding-left: 1.8rem;
+        }
+        
+        .sidebar-menu a .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            color: var(--accent-color);
+            background: rgba(59, 130, 246, 0.10);
+        }
+        .sidebar-menu a .icon .ic { width: 1.15rem; height: 1.15rem; }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+            backdrop-filter: blur(2px);
+            transition: opacity 0.3s ease;
+        }
+        
+        .overlay.active { display: block; }
+        
+        /* === Main Content === */
+        /* Pages use opacity+transform instead of display:none/block.
+           display:none prevents animation entirely — the browser can't interpolate
+           from nothing. With this approach all pages stay in the render tree and
+           transition smoothly. pointer-events:none on inactive pages blocks interaction. */
+        .page {
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            padding: 1rem;
+            min-height: calc(100vh - var(--header-height) - var(--nav-height));
+            transition: opacity 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                        transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: opacity, transform;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            position: relative;
+        }
+
+        /* Quick page needs no padding and specific height — keep these overrides */
+        #quick.page {
+            padding: 0;
+            min-height: unset;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-header {
+            text-align: center;
+            margin: 1.5rem 0 2rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+            font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+        }
+        
+        /* === Search Bar === */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 1rem 1rem 1rem 3.5rem;
+            border-radius: 50px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            color: var(--text-meta);
+            pointer-events: none;
+        }
+        .search-icon .ic { width: 1.25rem; height: 1.25rem; }
+        
+        /* === News Cards === */
+        .card-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-bottom: 2rem;
+        }
+        
+        .news-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            /* overflow:hidden removed — it was clipping the absolute-positioned ⋯ button.
+               The image is clipped individually via border-radius below. */
+            overflow: visible;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        /* Clip image to card's top rounded corners individually */
+        .news-card .news-image {
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .news-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-color);
+        }
+
+        /* === Bookmark Button on Cards === */
+        .card-bookmark-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            color: var(--text-meta);
+            padding: 4px;
+            border-radius: 6px;
+            transition: transform 0.2s ease, color 0.2s ease;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .card-bookmark-btn .ic { width: 1.2rem; height: 1.2rem; }
+        .card-bookmark-btn.saved { color: var(--accent-color); }
+        .card-bookmark-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .news-image {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
+            background: #eee;
+        }
+        
+        .news-content {
+            padding: 1.2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .news-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+        }
+        
+        .news-summary {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            margin-bottom: 1rem;
+            flex: 1;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+        }
+        
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: var(--text-meta);
+        }
+        
+        .source-tag {
+            background: var(--accent-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+        
+        /* === Bottom Nav === */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.3rem 0;
+            box-shadow: 0 -2px 15px rgba(0,0,0,0.1);
+            z-index: 210;
+            border-top: 1px solid var(--border-color);
+            height: var(--nav-height);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            text-align: center;
+            color: var(--text-meta);
+            text-decoration: none;
+            flex: 1;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: 0.3s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        .nav-item.active {
+            color: var(--accent-color);
+        }
+        
+        .nav-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 28px;
+            border-radius: 14px;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+        .nav-item.active .nav-icon { background: rgba(59, 130, 246, 0.14); }
+        html[data-theme="dark"] .nav-item.active .nav-icon { background: rgba(96, 165, 250, 0.18); }
+        .nav-item.active .ic-nav { stroke-width: 2.3; }
+        
+        /* === ULTRA-SMOOTH QUICK NEWS REELS === */
+        #quick.page {
+            padding: 0;
+            height: calc(100vh - var(--header-height) - var(--nav-height));
+            overflow: hidden;
+        }
+        
+        .reels-container {
+            width: 100%;
+            height: 100%;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            background: #000;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+            /* scroll-behavior removed — letting snap handle positioning natively
+               avoids conflict between JS smooth scroll and CSS snap engine */
+            overscroll-behavior: contain;
+            will-change: scroll-position;
+        }
+        
+        .reels-container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .reel {
+            width: 100%;
+            height: 100%;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            background: #111;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .reel-bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            opacity: 0.62;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: block;
+            will-change: transform;
+            transform: translateZ(0); /* Force GPU layer */
+        }
+        
+        .reel:active .reel-bg-image {
+            transform: scale(1.05);
+        }
+        
+        .reel-content-overlay {
+            position: relative;
+            z-index: 2;
+            padding: 28px 20px 36px 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.95), rgba(0,0,0,0.6), transparent 40%);
+            color: #fff;
+            /* Flex column so title + summary + hint stack and never overflow */
+            display: flex;
+            flex-direction: column;
+            max-height: 72vh;
+            overflow: hidden;
+        }
+        
+        .reel-source {
+            display: inline-block;
+            background: var(--accent-color);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        
+        .reel-title {
+            font-size: 1.9rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 14px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+            color: #fff;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+            /* Clamp to 3 lines max — prevents long headlines from pushing content off screen */
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .reel-text {
+            font-size: 1.05rem;
+            line-height: 1.65;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Arabic', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+            color: #e6e6e6;
+            margin-bottom: 14px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            /* Clamp summary to 4 lines — keeps layout stable at any font size */
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            flex-shrink: 1;
+        }
+        
+        .tap-hint {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.8);
+            text-align: center;
+            margin-top: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* === Modals === */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+            backdrop-filter: blur(4px);
+            overflow-y: auto;
+        }
+        
+        .modal.active { display: flex; }
+        
+        .modal-content {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-right: 2.8rem;
+            color: var(--accent-color);
+        }
+        .modal-header .ic { width: 1.5rem; height: 1.5rem; }
+        
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            border-radius: 50%;
+            background: var(--bg-color);
+            cursor: pointer;
+            color: var(--text-secondary);
+            transition: 0.2s;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .close-modal .ic { width: 1.1rem; height: 1.1rem; }
+        
+        .close-modal:hover, .close-modal:active {
+            color: var(--text-primary);
+            background: var(--border-color);
+        }
+        
+        .faq-item {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: var(--bg-color);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .faq-question {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .faq-answer {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+        
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--accent-color);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 1rem 0;
+            text-decoration: none;
+            transition: 0.2s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+        
+        .contact-btn:hover, .contact-btn:active {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        .loader-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-direction: column;
+            color: var(--text-meta);
+            font-weight: 600;
+        }
+        
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 6px solid rgba(0,0,0,0.08);
+            border-top-color: var(--accent-color);
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-meta);
+        }
+        
+        .lang-selector {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .lang-selector:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        @media (max-width: 600px) {
+            h1 { font-size: 1.3rem; }
+            .card-list { grid-template-columns: 1fr; }
+            .news-image { height: 240px; }
+            .reel-title { font-size: 1.6rem; }
+            .reel-text { font-size: 1rem; }
+        }
+
+        /* === Settings Row Layout === */
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-label {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .settings-label span {
+            font-weight: 400;
+            font-size: 0.8rem;
+            color: var(--text-meta);
+        }
+
+        /* === ON/OFF Toggle Switch === */
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--border-color);
+            border-radius: 28px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        .toggle-track::before {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            left: 3px;
+            top: 3px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .toggle-switch input:checked + .toggle-track { background: var(--accent-color); }
+        .toggle-switch input:checked + .toggle-track::before { transform: translateX(24px); }
+
+        /* === Language picker (trigger + bottom sheet; no flags on purpose) === */
+        .lang-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            max-width: 170px;
+            padding: 0.55rem 0.7rem 0.55rem 0.95rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-primary);
+            font: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .lang-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lang-trigger .ic { width: 1rem; height: 1rem; color: var(--text-meta); transition: transform 0.25s ease; }
+        .lang-trigger:hover, .lang-trigger:focus-visible { border-color: var(--accent-color); outline: none; }
+        .lang-trigger[aria-expanded="true"] .ic { transform: rotate(180deg); }
+        /* === Settings: Font Size Slider === */
+        .font-size-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .font-size-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 130px;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            cursor: pointer;
+        }
+        .font-size-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .font-size-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .font-size-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            min-width: 46px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* === Three-dot Menu Button on Home/Search Cards === */
+
+        .card-menu-btn {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+            z-index: 5;
+            padding: 0;
+            line-height: 1;
+            letter-spacing: 0;
+        }
+        .card-menu-btn:hover, .card-menu-btn:active {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        /* === Three-dot Menu Button on Reels === */
+        /* top offset accounts for fixed header (62px) + 14px breathing room */
+        .reel-menu-btn {
+            position: absolute;
+            top: 76px;
+            right: 14px;
+            background: rgba(0,0,0,0.52);
+            border: 1px solid rgba(255,255,255,0.28);
+            color: #fff;
+            font-size: 1.1rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            padding: 0;
+            line-height: 1;
+        }
+        .reel-menu-btn:hover, .reel-menu-btn:active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: scale(1.08);
+        }
+
+        /* === Article Action Dialog (bottom sheet) === */
+        .action-backdrop, .share-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.52);
+            z-index: 2999;
+            display: none;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .action-backdrop.open, .share-backdrop.open { display: block; }
+
+        .article-action-dialog {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.18);
+            z-index: 3000;
+            padding: 1rem 1.5rem 2.2rem;
+            transform: translateY(100%);
+            transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .article-action-dialog.open { transform: translateY(0); }
+
+        .dialog-drag-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            margin: 0 auto 1rem;
+        }
+        .dialog-article-title {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .dialog-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        .dialog-action-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            padding: 1rem 0.5rem;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+        .dialog-action-btn:hover, .dialog-action-btn:active {
+            background: var(--accent-color);
+            color: #fff;
+            border-color: var(--accent-color);
+            transform: scale(1.03);
+        }
+        .dialog-action-btn .btn-icon { display: flex; font-size: 1.55rem; line-height: 1; }
+
+        /* === Share Sheet (bottom sheet) === */
+        .share-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 30px rgba(0,0,0,0.18);
+            z-index: 3500;
+            padding: 1rem 1.5rem 2.5rem;
+            transform: translateY(100%);
+            transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 62vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .share-sheet.open { transform: translateY(0); }
+        .share-backdrop { z-index: 3499; }
+
+        .share-sheet-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+        .share-sheet-url {
+            font-size: 0.75rem;
+            color: var(--text-meta);
+            margin-bottom: 1.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .share-platforms {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .share-platform-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 0.75rem 0.25rem;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            color: var(--text-primary);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .share-platform-btn:hover, .share-platform-btn:active {
+            transform: scale(1.06);
+            box-shadow: var(--shadow-sm);
+            border-color: var(--accent-color);
+        }
+        .share-platform-btn .sp-icon {
+            --sp-bg: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background: var(--sp-bg);
+            color: #fff;
+        }
+        .share-platform-btn .sp-icon .ic { width: 22px; height: 22px; }
+        .share-platform-btn .sp-whatsapp { --sp-bg: #25d366; }
+        .share-platform-btn .sp-telegram { --sp-bg: #229ed9; }
+        .share-platform-btn .sp-facebook { --sp-bg: #1877f2; }
+        .share-platform-btn .sp-x        { --sp-bg: #111111; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14); }
+        .share-platform-btn .sp-linkedin { --sp-bg: #0a66c2; }
+        .share-platform-btn .sp-reddit   { --sp-bg: #ff4500; }
+        .share-platform-btn .sp-mail     { --sp-bg: #64748b; }
+        .share-platform-btn .sp-sparkles { --sp-bg: #10a37f; }
+        .share-copy-btn {
+            width: 100%;
+            padding: 0.9rem;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent-color);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+        .share-copy-btn:hover { opacity: 0.88; }
+
+        /* === Icon system (replaces emoji) === */
+        .ic {
+            width: 1.25em;
+            height: 1.25em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            vertical-align: -0.2em;
+        }
+        .ic-lg  { width: 1.5rem;  height: 1.5rem; }
+        .ic-nav { width: 1.45rem; height: 1.45rem; }
+        .ic-heart { width: 1em; height: 1em; color: #ef4444; fill: #ef4444; stroke: #ef4444; vertical-align: -0.15em; }
+        .about-h { display: flex; align-items: center; gap: 0.5rem; }
+        .settings-label .sl-title { display: flex; align-items: center; gap: 0.55rem; }
+        .settings-label .sl-title .ic { color: var(--accent-color); width: 1.2rem; height: 1.2rem; }
+        .share-copy-btn .ic { width: 1.15rem; height: 1.15rem; }
+        .card-menu-btn .ic, .reel-menu-btn .ic { width: 1.1rem; height: 1.1rem; }
+        /* keep the bookmark button clear of the floating ⋯ button (they used to overlap) */
+        .news-meta { padding-right: 44px; }
+        #bookmarksList .news-meta { padding-right: 0; }
+
+        /* === Language bottom sheet === */
+        .lang-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.52);
+            z-index: 3599;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .lang-backdrop.open { opacity: 1; pointer-events: auto; }
+
+        .lang-sheet {
+            position: fixed;
+            left: 50%;
+            bottom: 0;
+            width: 100%;
+            max-width: 520px;
+            max-height: 78vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+            border-radius: 22px 22px 0 0;
+            box-shadow: 0 -6px 34px rgba(0,0,0,0.22);
+            z-index: 3600;
+            padding: 0.9rem 0 0;
+            transform: translate(-50%, 105%);
+            visibility: hidden;
+            transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.32s;
+        }
+        .lang-sheet.open {
+            transform: translate(-50%, 0);
+            visibility: visible;
+            transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+        }
+        .lang-sheet-head { padding: 0.2rem 1.5rem 0.9rem; }
+        .lang-sheet-title { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); }
+        .lang-sheet-sub { font-size: 0.82rem; color: var(--text-meta); margin-top: 3px; line-height: 1.4; }
+
+        .lang-list {
+            position: relative;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+            padding: 0 0.6rem 1.2rem;
+        }
+        .lang-option {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            min-height: 58px;
+            padding: 0.6rem 0.9rem;
+            border: none;
+            border-radius: 14px;
+            background: transparent;
+            color: var(--text-primary);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+        .lang-option + .lang-option { margin-top: 2px; }
+        .lang-option:hover, .lang-option:focus-visible { background: var(--bg-color); outline: none; }
+        .lang-option:active { background: var(--border-color); }
+        .lang-names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .lang-native { font-size: 1.05rem; font-weight: 600; }
+        .lang-english { font-size: 0.8rem; color: var(--text-meta); }
+        .lang-check {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--border-color);
+            color: transparent;
+            transition: all 0.2s ease;
+        }
+        .lang-check .ic { width: 0.95rem; height: 0.95rem; stroke-width: 3; }
+        .lang-option.selected { background: rgba(59, 130, 246, 0.10); }
+        html[data-theme="dark"] .lang-option.selected { background: rgba(96, 165, 250, 0.14); }
+        .lang-option.selected .lang-native { color: var(--accent-color); }
+        .lang-option.selected .lang-check { background: var(--accent-color); border-color: var(--accent-color); color: #fff; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lang-sheet, .lang-sheet.open, .lang-backdrop { transition: none; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Icon sprite: stroke icons follow the Lucide style (ISC licence); brand glyphs are simplified. -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+            <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+            <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V19a2 2 0 0 1-2 2h-4v-6.5H9V21H5a2 2 0 0 1-2-2z"/></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+            <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+            <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></symbol>
+            <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></symbol>
+            <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h3.5M11.5 7H21M3 17h9.5M17.5 17H21"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9.2a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.3"/><path d="M12 17.8h.01"/></symbol>
+            <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16.5V12M12 8h.01"/></symbol>
+            <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+            <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+            <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+            <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></symbol>
+            <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+            <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+            <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol>
+            <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+            <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+            <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+            <!-- share-sheet glyphs -->
+            <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/><path d="M9 9.2c0 3 2.8 5.8 5.8 5.8l1.2-1.4-1.9-1-.9.6a3.6 3.6 0 0 1-1.7-1.7l.6-.9-1-1.9z" fill="currentColor" stroke="none"/></symbol>
+            <symbol id="i-telegram" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+            <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" fill="currentColor" stroke="none"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><path d="M3 3h5.3l4.6 6.3L18.3 3H21l-7.1 8.3L21.5 21h-5.3l-5-6.9L5.2 21H2.5l7.7-9z" fill="currentColor" stroke="none"/></symbol>
+            <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" fill="currentColor" stroke="none"/><rect x="2" y="9" width="4" height="12" fill="currentColor" stroke="none"/><circle cx="4" cy="4" r="2" fill="currentColor" stroke="none"/></symbol>
+            <symbol id="i-reddit" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="5.6" fill="currentColor" stroke="none"/><circle cx="4.3" cy="11.6" r="1.9" fill="currentColor" stroke="none"/><circle cx="19.7" cy="11.6" r="1.9" fill="currentColor" stroke="none"/><circle cx="9" cy="13.4" r="1.25" style="fill:var(--sp-bg,#000)" stroke="none"/><circle cx="15" cy="13.4" r="1.25" style="fill:var(--sp-bg,#000)" stroke="none"/><path d="M9.3 16.6c1.5 1 4 1 5.4 0" style="stroke:var(--sp-bg,#000)" stroke-width="1.4"/><path d="M12 8.6 13.1 3.8 17.3 4.8"/><circle cx="18" cy="5" r="1.5" fill="currentColor" stroke="none"/></symbol>
+            <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"/></symbol>
+        </defs>
+    </svg>
+
+    <!-- Sidebar + Overlay -->
+    <div class="overlay" id="overlay"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Updates Menu</h2>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" onclick="openModal('settings'); return false;" rel="noopener"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg></span> Settings</a></li>
+            <li><a href="#" onclick="openModal('help'); return false;" rel="noopener"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></span> Help & Support</a></li>
+            <li><a href="#" onclick="openModal('about'); return false;" rel="noopener"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span> About Updates</a></li>
+            <li><a href="#" onclick="refreshNews(); return false;" rel="noopener"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span> Refresh News</a></li>
+        </ul>
+    </div>
+    
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <button class="menu-btn" id="menuBtn" aria-label="Open menu"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        </div>
+        <div class="header-center">
+            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" id="logoImg" alt="Updates logo" class="logo" onclick="showPage('home', this)">
+            <h1>Updates</h1>
+        </div>
+        <div style="width: 40px;"></div>
+    </header>
+    
+    <!-- Pages -->
+    <main>
+        <!-- Home Page -->
+        <div id="home" class="page active">
+            <div id="newsList" class="card-list">
+                <div class="loading">
+                    <div class="loader-wrap" id="homeLoader">
+                        <div class="spinner"></div>
+                        <div>Loading trending headlines...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search Page -->
+        <div id="search" class="page">
+            <div class="section-header">
+                <h2 class="section-title">Search News</h2>
+            </div>
+            <div class="search-container">
+                <span class="search-icon"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Search for any topic..." autocomplete="off">
+            </div>
+            <div id="searchResults" class="card-list">
+                <div class="loading">Type something to search...</div>
+            </div>
+        </div>
+        
+        <!-- Quick News Reels -->
+        <div id="quick" class="page">
+            <div class="reels-container" id="reelsContainer">
+                <div class="loading" id="reelsLoader" style="color:white; padding-top: 50vh;">
+                    <div class="loader-wrap" style="color: #fff;">
+                        <div class="spinner" style="border-top-color: #fff;"></div>
+                        <div style="color: #ddd;">Loading quick news reels...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bookmarks -->
+        <div id="bookmarks" class="page">
+            <div class="section-header">
+                <h2 class="section-title">Saved Articles</h2>
+            </div>
+            <div id="bookmarksList" class="card-list">
+                <div class="loading">No bookmarks saved yet.</div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showPage('home', this); return false;">
+            <div class="nav-icon"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-home"/></svg></div>
+            <div>Home</div>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('search', this); return false;">
+            <div class="nav-icon"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-search"/></svg></div>
+            <div>Search</div>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('quick', this); return false;">
+            <div class="nav-icon"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-zap"/></svg></div>
+            <div>Quick</div>
+        </a>
+        <a href="#" class="nav-item" onclick="showPage('bookmarks', this); return false;">
+            <div class="nav-icon"><svg class="ic ic-nav" aria-hidden="true"><use href="#i-bookmark"/></svg></div>
+            <div>Saved</div>
+        </a>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close-modal" aria-label="Close" onclick="closeModal('settings')"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <div class="modal-header"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg> Settings</div>
+
+            <!-- Dark Mode Row -->
+            <div class="settings-row">
+                <div class="settings-label">
+                    <div class="sl-title"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg> Dark Mode</div>
+                    <span>Switch between light and dark theme</span>
+                </div>
+                <label class="toggle-switch" aria-label="Toggle dark mode">
+                    <input type="checkbox" id="darkModeToggle" >
+                    <span class="toggle-track"></span>
+                </label>
+            </div>
+
+            <!-- Font Size Row -->
+            <div class="settings-row">
+                <div class="settings-label">
+                    <div class="sl-title"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg> Font Size</div>
+                    <span id="fontSizeSubLabel">Base: 16px (Medium)</span>
+                </div>
+                <div class="font-size-controls">
+                    <input type="range" class="font-size-slider" id="fontSizeSlider"
+                           min="12" max="22" step="1" value="16"
+                           oninput="applyFontSize(parseInt(this.value))">
+                    <span class="font-size-label" id="fontSizeDisplay">Medium</span>
+                </div>
+            </div>
+
+            <!-- Language Row -->
+            <div class="settings-row">
+                <div class="settings-label">
+                    <div class="sl-title"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg> News Language</div>
+                    <span>Refreshes news in selected language</span>
+                </div>
+                <button type="button" class="lang-trigger" id="langTrigger"
+                        aria-haspopup="listbox" aria-expanded="false" onclick="openLangSheet()">
+                    <span id="langTriggerLabel">English</span>
+                    <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg>
+                </button>
+            </div>
+
+        </div>
+    </div>
+    
+    <!-- Help & FAQ Modal -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close-modal" aria-label="Close" onclick="closeModal('help')"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <div class="modal-header"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg> Help & Support</div>
+            
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <p style="margin-bottom: 1rem; color: var(--text-secondary); line-height: 1.6;">
+                    Need assistance? Our dedicated support team is here to help you with any questions or concerns.
+                </p>
+                <button onclick="openSecureEmail()" class="contact-btn">
+                    <svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg> Contact Support Team
+                </button>
+                <p style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-meta);">
+                    Response within 24-48 hours
+                </p>
+            </div>
+            
+            <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-color);">Frequently Asked Questions</h3>
+
+            <div class="faq-item">
+                <div class="faq-question">What kind of news does Updates cover?</div>
+                <div class="faq-answer">Updates focuses on cybersecurity, digital privacy, data breaches, hacking incidents, surveillance, and online safety. Articles are aggregated from trusted global sources and filtered to surface only security and privacy relevant stories — so you always get news that actually matters to your digital life.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">What is the Quick News feature?</div>
+                <div class="faq-answer">Quick News is a swipeable reel experience for fast news reading. Each article is summarized in 60 words or less. Swipe up for the next story, swipe down to go back. Tap any reel to open the full article from its original source.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">How do I save articles for later?</div>
+                <div class="faq-answer">Tap the bookmark icon on any article card to save it. Your saved articles appear in the Saved tab at the bottom of the screen. All bookmarks are stored locally on your device — nothing is sent to any server and they remain completely private.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Does Updates collect any of my personal data?</div>
+                <div class="faq-answer">No. Updates collects zero personal data. There is no registration, no account, no tracking cookies, and no analytics. Your language preference and saved bookmarks are stored only on your own device using local storage. Your reading habits are never shared with anyone.</div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">How do I search for a specific topic?</div>
+                <div class="faq-answer">Tap the Search icon in the bottom navigation. Type at least 3 characters and Updates will search across all connected news sources in real time, returning the most relevant results. Use specific terms like "ransomware", "data breach", or "VPN" for the best results.</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <button type="button" class="close-modal" aria-label="Close" onclick="closeModal('about')"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" id="aboutModalLogo" alt="Updates logo" style="width:80px; height:80px; border-radius:15px; margin-bottom: 1rem; display: block; margin-left: auto; margin-right: auto; object-fit: contain;">
+            <div class="modal-header"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> About Updates</div>
+            <p style="line-height:1.8; color:var(--text-secondary); margin-bottom: 1.5rem;">
+                <strong style="color: var(--text-primary);">Updates</strong> is a next-generation news aggregation platform engineered to deliver breaking news from around the world with unparalleled speed, accuracy, and user experience.
+            </p>
+            
+            <div style="background: var(--bg-color); padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                <h4 class="about-h" style="color: var(--accent-color); margin-bottom: 0.8rem; font-size: 1.1rem;"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg> Platform Statistics</h4>
+                <p style="color: var(--text-secondary); line-height: 1.8; font-size: 0.95rem;">
+                    <strong>Developer:</strong> VIC Team<br>
+                    <strong>Version:</strong> 1.3.1 (Production)<br>
+                    <strong>Release Date:</strong> January 2026<br>
+                    <strong>Backend APIs:</strong> 5 Premium Sources<br>
+                    <strong>Supported Languages:</strong> 12 Global Languages<br>
+                    <strong>Update Frequency:</strong> Every 30 Minutes<br>
+                    <strong>Security Level:</strong> Military-Grade Encryption
+                </p>
+            </div>
+            
+            <div style="background: var(--bg-color); padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                <h4 class="about-h" style="color: var(--accent-color); margin-bottom: 0.8rem; font-size: 1.1rem;"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg> Our Mission</h4>
+                <p style="color: var(--text-secondary); line-height: 1.8; font-size: 0.95rem;">
+                    To democratize access to trustworthy, real-time global news while respecting user privacy and delivering an exceptional reading experience across all devices and languages.
+                </p>
+            </div>
+            
+            <div style="background: var(--bg-color); padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem;">
+                <h4 class="about-h" style="color: var(--accent-color); margin-bottom: 0.8rem; font-size: 1.1rem;"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg> Core Values</h4>
+                <ul style="color: var(--text-secondary); line-height: 1.8; font-size: 0.95rem; padding-left: 1.5rem;">
+                    <li><strong>Privacy First:</strong> Zero tracking, zero data collection</li>
+                    <li><strong>Source Diversity:</strong> Multiple verified publishers</li>
+                    <li><strong>Speed & Performance:</strong> Optimized for instant loading</li>
+                    <li><strong>Global Accessibility:</strong> 12 languages, all countries</li>
+                    <li><strong>User-Centric Design:</strong> Clean, intuitive interface</li>
+                </ul>
+            </div>
+            
+            <p style="line-height:1.8; color:var(--text-secondary); text-align: center; font-style: italic; margin-top: 1.5rem;">
+                Built with <svg class="ic ic-heart" aria-hidden="true"><use href="#i-heart"/></svg> by news enthusiasts, for news enthusiasts who value speed, accuracy, privacy, and global perspective.
+            </p>
+        </div>
+    </div>
+    
+    <!-- Article Action Dialog — triggered by ⋯ button on any article -->
+    <div class="action-backdrop" id="actionBackdrop" onclick="closeActionDialog()"></div>
+    <div class="article-action-dialog" id="articleActionDialog">
+        <div class="dialog-drag-handle"></div>
+        <div class="dialog-article-title" id="dialogArticleTitle"></div>
+        <div class="dialog-actions">
+            <button class="dialog-action-btn" id="dialogSaveBtn" onclick="dialogSave()">
+                <span class="btn-icon" id="dialogSaveIcon"><svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg></span>
+                <span id="dialogSaveLabel">Save</span>
+            </button>
+            <button class="dialog-action-btn" onclick="dialogShare()">
+                <span class="btn-icon"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></span>
+                <span>Share</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Share Sheet -->
+    <div class="share-backdrop" id="shareBackdrop" onclick="closeShareSheet()"></div>
+    <div class="share-sheet" id="shareSheet">
+        <div class="dialog-drag-handle"></div>
+        <div class="share-sheet-title" id="shareSheetTitle">Share Article</div>
+        <div class="share-sheet-url" id="shareSheetUrl"></div>
+        <div class="share-platforms" id="sharePlatforms"></div>
+        <button class="share-copy-btn" id="shareCopyBtn" onclick="copyShareLink()">
+            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Copy Link
+        </button>
+    </div>
+
+    <!-- Language Sheet -->
+    <div class="lang-backdrop" id="langBackdrop" onclick="closeLangSheet()"></div>
+    <div class="lang-sheet" id="langSheet" role="dialog" aria-modal="true" aria-labelledby="langSheetTitle">
+        <div class="dialog-drag-handle"></div>
+        <div class="lang-sheet-head">
+            <div class="lang-sheet-title" id="langSheetTitle">News language</div>
+            <div class="lang-sheet-sub">Headlines and Quick news load in the language you pick.</div>
+        </div>
+        <div class="lang-list" id="langList" role="listbox" aria-labelledby="langSheetTitle"></div>
+    </div>
+
+    <script>
+        // === CONFIGURATION ===
+        // BACKEND_URL: Currently pointing directly at Render.
+        // When you're ready, uncomment Rule [7] in _redirects and change this to '/api'
+        // to proxy through Netlify — hides your Render URL from the browser entirely.
+        const BACKEND_URL = 'https://backend-ml60.onrender.com/api';
+        const CACHE_TTL = 30 * 60 * 1000; // 30 Minutes
+        let currentLang = localStorage.getItem('lang') || 'en';
+        let allArticles = { home: [], quick: [] };
+        let isLanguageChanging = false;
+        
+        // === ICON HELPERS (SVG sprite lives at the top of <body>) ===
+        function svgIcon(name, extraClass) {
+            return '<svg class="ic' + (extraClass ? ' ' + extraClass : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+        }
+        function bookmarkIcon(saved) { return svgIcon(saved ? 'bookmark-fill' : 'bookmark'); }
+        function setBookmarkBtn(btn, saved) {
+            if (!btn) return;
+            btn.innerHTML = bookmarkIcon(saved);
+            btn.classList.toggle('saved', !!saved);
+            btn.setAttribute('aria-label', saved ? 'Remove bookmark' : 'Bookmark article');
+        }
+
+        // === LANGUAGES (native name first; no flags — a language is not a country) ===
+        const LANGUAGES = [
+            { code: 'en', native: 'English',    english: '' },
+            { code: 'hi', native: 'हिंदी',       english: 'Hindi' },
+            { code: 'es', native: 'Español',    english: 'Spanish' },
+            { code: 'fr', native: 'Français',   english: 'French' },
+            { code: 'de', native: 'Deutsch',    english: 'German' },
+            { code: 'ar', native: 'العربية',     english: 'Arabic' },
+            { code: 'pt', native: 'Português',  english: 'Portuguese' },
+            { code: 'ja', native: '日本語',       english: 'Japanese' },
+            { code: 'zh', native: '中文',         english: 'Chinese' },
+            { code: 'ru', native: 'Русский',    english: 'Russian' },
+            { code: 'it', native: 'Italiano',   english: 'Italian' },
+            { code: 'ko', native: '한국어',       english: 'Korean' }
+        ];
+
+        function updateLangTrigger() {
+            const cur = LANGUAGES.find(l => l.code === currentLang) || LANGUAGES[0];
+            const el = document.getElementById('langTriggerLabel');
+            if (el) { el.textContent = cur.native; el.setAttribute('lang', cur.code); }
+        }
+
+        function renderLangList() {
+            const list = document.getElementById('langList');
+            if (!list) return;
+            list.innerHTML = LANGUAGES.map(l => {
+                const sel = l.code === currentLang;
+                return '<button type="button" class="lang-option' + (sel ? ' selected' : '') + '" role="option"' +
+                    ' aria-selected="' + sel + '" data-lang="' + l.code + '" onclick="selectLanguage(\'' + l.code + '\')">' +
+                    '<span class="lang-names"><span class="lang-native" lang="' + l.code + '">' + l.native + '</span>' +
+                    (l.english ? '<span class="lang-english">' + l.english + '</span>' : '') + '</span>' +
+                    '<span class="lang-check">' + svgIcon('check') + '</span></button>';
+            }).join('');
+        }
+
+        function openLangSheet() {
+            renderLangList();
+            document.getElementById('langBackdrop').classList.add('open');
+            document.getElementById('langSheet').classList.add('open');
+            const trig = document.getElementById('langTrigger');
+            if (trig) trig.setAttribute('aria-expanded', 'true');
+            const list = document.getElementById('langList');
+            const sel = list.querySelector('.selected');
+            if (sel) {
+                list.scrollTop = sel.offsetTop - (list.clientHeight - sel.offsetHeight) / 2;
+                setTimeout(() => sel.focus({ preventScroll: true }), 320);
+            }
+        }
+
+        function closeLangSheet() {
+            document.getElementById('langBackdrop').classList.remove('open');
+            document.getElementById('langSheet').classList.remove('open');
+            const trig = document.getElementById('langTrigger');
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+        }
+
+        function selectLanguage(code) {
+            closeLangSheet();
+            if (code === currentLang) return;
+            changeLanguage(code);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('langSheet').classList.contains('open')) {
+                closeLangSheet();
+                const trig = document.getElementById('langTrigger');
+                if (trig) trig.focus();
+            }
+        });
+
+        // === SECURE EMAIL FUNCTION ===
+        function openSecureEmail() {
+            const e = ['v','i','v','i','v','i','c','t','o','r','.','1','1','1','1','1','@','g','m','a','i','l','.','c','o','m'];
+            const email = e.join('');
+            const subject = encodeURIComponent('Updates - Support Request');
+            const body = encodeURIComponent('Hello Updates Team,\n\nI need help with:\n\n[Please describe your issue here]\n\nBrowser: ' + navigator.userAgent + '\n\nThank you!');
+            window.open(`mailto:${email}?subject=${subject}&body=${body}`, '_blank');
+        }
+
+        // === FONT SIZE ===
+        // Sets font-size on the <html> element. Since every CSS rule in this file uses
+        // rem units, one change here cascades to the ENTIRE UI — nav, cards, modals,
+        // reels, buttons, labels, everything — with zero extra work.
+        // Slider range: 12px (XS) → 22px (XXL), default 16px (browser standard).
+        function getFontSizeLabel(px) {
+            if (px <= 13) return 'XS';
+            if (px <= 15) return 'Small';
+            if (px <= 17) return 'Medium';
+            if (px <= 19) return 'Large';
+            if (px <= 21) return 'XL';
+            return 'XXL';
+        }
+
+        function applyFontSize(px) {
+            if (isNaN(px) || px < 12 || px > 22) return;
+            // This single line scales the entire UI — all rem values recompute from here
+            document.documentElement.style.fontSize = px + 'px';
+            // Persist choice
+            localStorage.setItem('fontSize', px);
+            // Update Settings display labels
+            const label   = getFontSizeLabel(px);
+            const display = document.getElementById('fontSizeDisplay');
+            const sub     = document.getElementById('fontSizeSubLabel');
+            if (display) display.textContent = label;
+            if (sub)     sub.textContent     = 'Base: ' + px + 'px (' + label + ')';
+            // NOTE: slider.value is NOT set here — slider drives applyFontSize,
+            // not the reverse. openModal() syncs slider when Settings opens.
+        }
+
+        // Direct IIFE — script is at bottom of <body>, DOM is fully parsed here.
+        (function initFontSize() {
+            const saved = parseInt(localStorage.getItem('fontSize')) || 16;
+            applyFontSize(saved);
+            const slider = document.getElementById('fontSizeSlider');
+            if (slider) slider.value = saved;
+        })();
+
+        // === ARTICLE ACTION DIALOG (⋯ three-dot menu) ===
+        let _dialogArticle = null;
+
+        function openActionDialog(event, articleData, title, url) {
+            event.stopPropagation();
+            let decoded = {};
+            try { decoded = JSON.parse(decodeURIComponent(articleData)); } catch(e) {}
+            _dialogArticle = {
+                title: decoded.title || title,
+                url:   decoded.url   || url,
+                articleData
+            };
+
+            const titleEl = document.getElementById('dialogArticleTitle');
+            if (titleEl) titleEl.textContent = (_dialogArticle.title || 'Article').substring(0, 120);
+
+            const saved = isBookmarked(_dialogArticle.url);
+            const saveIcon  = document.getElementById('dialogSaveIcon');
+            const saveLabel = document.getElementById('dialogSaveLabel');
+            if (saveIcon)  saveIcon.innerHTML    = bookmarkIcon(saved);
+            if (saveLabel) saveLabel.textContent  = saved ? 'Saved' : 'Save';
+
+            document.getElementById('actionBackdrop').classList.add('open');
+            document.getElementById('articleActionDialog').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeActionDialog() {
+            document.getElementById('actionBackdrop').classList.remove('open');
+            document.getElementById('articleActionDialog').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function dialogSave() {
+            if (!_dialogArticle) return;
+            // Reuse existing toggleBookmark with a synthetic event
+            const fakeBtn = document.getElementById('dialogSaveBtn');
+            toggleBookmark({ stopPropagation: () => {}, currentTarget: fakeBtn }, _dialogArticle.articleData);
+            // Refresh dialog button state
+            const saved = isBookmarked(_dialogArticle.url);
+            const saveIcon  = document.getElementById('dialogSaveIcon');
+            const saveLabel = document.getElementById('dialogSaveLabel');
+            if (saveIcon)  saveIcon.innerHTML    = bookmarkIcon(saved);
+            if (saveLabel) saveLabel.textContent  = saved ? 'Saved' : 'Save';
+            // Sync the inline bookmark button on the card if it's visible
+            document.querySelectorAll('.card-bookmark-btn').forEach(btn => {
+                const card = btn.closest('.news-card');
+                if (card) {
+                    const menuBtn = card.querySelector('.card-menu-btn');
+                    if (menuBtn) {
+                        const attr = menuBtn.getAttribute('onclick') || '';
+                        if (attr.includes(encodeURIComponent(_dialogArticle.url || ''))) {
+                            setBookmarkBtn(btn, saved);
+                        }
+                    }
+                }
+            });
+        }
+
+        function dialogShare() {
+            if (!_dialogArticle) return;
+            closeActionDialog();
+            openShareSheet(_dialogArticle.title, _dialogArticle.url);
+        }
+
+        // === SHARE SHEET ===
+        let _shareUrl = '';
+
+        function openShareSheet(title, url) {
+            _shareUrl = url || '';
+            const titleEl = document.getElementById('shareSheetTitle');
+            const urlEl   = document.getElementById('shareSheetUrl');
+            if (titleEl) titleEl.textContent = (title || 'Article').substring(0, 100);
+            if (urlEl)   urlEl.textContent   = _shareUrl;
+
+            const encodedUrl  = encodeURIComponent(_shareUrl);
+            const encodedText = encodeURIComponent((title || 'Check this out') + ' — via Updates');
+
+            const platforms = [
+                { name: 'WhatsApp',   icon: 'whatsapp', href: `https://wa.me/?text=${encodedText}%0A${encodedUrl}` },
+                { name: 'Telegram',   icon: 'telegram', href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}` },
+                { name: 'Facebook',   icon: 'facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}` },
+                { name: 'X',          icon: 'x', href: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedText}` },
+                { name: 'LinkedIn',   icon: 'linkedin', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
+                { name: 'Reddit',     icon: 'reddit', href: `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedText}` },
+                { name: 'Email',      icon: 'mail', href: `mailto:?subject=${encodedText}&body=${encodedUrl}` },
+                { name: 'ChatGPT',    icon: 'sparkles', href: `https://chatgpt.com/?q=${encodedText}%20${encodedUrl}` },
+            ];
+
+            const container = document.getElementById('sharePlatforms');
+            if (container) {
+                container.innerHTML = platforms.map(p => `
+                    <a class="share-platform-btn" href="${p.href}" target="_blank" rel="noopener noreferrer"
+                       onclick="setTimeout(closeShareSheet, 300)">
+                        <span class="sp-icon sp-${p.icon}">${svgIcon(p.icon)}</span>
+                        <span>${p.name}</span>
+                    </a>
+                `).join('');
+            }
+
+            const copyBtn = document.getElementById('shareCopyBtn');
+            if (copyBtn) copyBtn.innerHTML = svgIcon('copy') + ' Copy Link';
+
+            document.getElementById('shareBackdrop').classList.add('open');
+            document.getElementById('shareSheet').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeShareSheet() {
+            document.getElementById('shareBackdrop').classList.remove('open');
+            document.getElementById('shareSheet').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function copyShareLink() {
+            if (!_shareUrl) return;
+            const btn = document.getElementById('shareCopyBtn');
+            const success = () => {
+                if (btn) { btn.innerHTML = svgIcon('check') + ' Copied!'; setTimeout(() => { btn.innerHTML = svgIcon('copy') + ' Copy Link'; }, 2200); }
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(_shareUrl).then(success).catch(() => fallbackCopy());
+            } else {
+                fallbackCopy();
+            }
+            function fallbackCopy() {
+                const ta = document.createElement('textarea');
+                ta.value = _shareUrl;
+                ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+                document.body.appendChild(ta);
+                ta.focus(); ta.select();
+                try { document.execCommand('copy'); success(); } catch(e) {}
+                document.body.removeChild(ta);
+            }
+        }
+        
+        // === PLACEHOLDER IMAGES (self-hosted data URIs — no third-party dependency) ===
+        const PLACEHOLDER_CARD = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='280'%3E%3Crect fill='%233b82f6' width='400' height='280'/%3E%3Cg transform='translate(173.6 91.2) scale(2.2)' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2'/%3E%3Cpath d='M18 14h-8M15 18h-5'/%3E%3Cpath d='M10 6h8v4h-8Z'/%3E%3C/g%3E%3Ctext x='50%25' y='66%25' dominant-baseline='middle' text-anchor='middle' font-size='16' fill='rgba(255,255,255,0.8)' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
+        const PLACEHOLDER_REEL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='600'%3E%3Crect fill='%231e3a8a' width='400' height='600'/%3E%3Cg transform='translate(168.8 232.8) scale(2.6)' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2'/%3E%3Cpath d='M18 14h-8M15 18h-5'/%3E%3Cpath d='M10 6h8v4h-8Z'/%3E%3C/g%3E%3Ctext x='50%25' y='57%25' dominant-baseline='middle' text-anchor='middle' font-size='18' fill='rgba(255,255,255,0.8)' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
+
+        // === IMAGE FIELD RESOLVER ===
+        // Each of the 5 aggregated APIs names its image field differently:
+        //   NewsAPI   -> urlToImage
+        //   GNews     -> image
+        //   NewsData  -> image_url
+        //   Currents  -> image
+        //   WorldNews -> image
+        // Older code only checked a.urlToImage / a.img, so 4 of 5 sources always fell
+        // through to the placeholder. This checks every known shape and validates the
+        // result is a plausible absolute http(s) image URL before using it.
+        function resolveArticleImage(a, placeholder) {
+            placeholder = placeholder || PLACEHOLDER_CARD;
+            const candidates = [
+                a.urlToImage, a.image_url, a.image, a.img,
+                a.thumbnail, a.thumbnail_url, a.imageUrl, a.picture
+            ];
+            for (const c of candidates) {
+                if (typeof c === 'string' && /^https?:\/\/\S+\.(jpg|jpeg|png|webp|gif|avif)(\?\S*)?$/i.test(c.trim())) {
+                    return c.trim();
+                }
+            }
+            // Fallback: accept any https URL even without a recognizable extension
+            // (some CDNs serve images via query-param paths with no file extension)
+            for (const c of candidates) {
+                if (typeof c === 'string' && /^https:\/\/\S+$/i.test(c.trim())) {
+                    return c.trim();
+                }
+            }
+            return placeholder;
+        }
+
+        // === XSS-SAFE URL HELPER ===
+        // Ensures only safe https:// URLs are ever injected into onclick handlers
+        function safeUrl(url) {
+            if (typeof url !== 'string') return '#';
+            const trimmed = url.trim();
+            if (/^https:\/\//i.test(trimmed)) return trimmed.replace(/'/g, '%27').replace(/"/g, '%22');
+            return '#';
+        }
+
+        // === HTML ESCAPE HELPER ===
+        // === TEXT SANITIZATION PIPELINE ===
+        // News APIs return messy, inconsistent text: some titles/descriptions arrive
+        // ALREADY HTML-entity-encoded (e.g. "&#039;Taliban&#039; style"), some contain
+        // raw HTML tags (e.g. "<p>Bengaluru: ..."), and some (NewsData/WorldNews edge
+        // cases) leak raw stringified JSON objects into the description field.
+        // This pipeline runs ONCE per field, in a fixed order, before display.
+
+        // Decodes HTML entities (&amp; &#039; &quot; &gt; etc.) back to plain characters.
+        // Uses a detached DOM element so the browser's own entity table is authoritative
+        // (covers named entities, numeric decimal, and numeric hex — far more reliable
+        // than a hand-rolled regex table).
+        const _decodeBuffer = document.createElement('textarea');
+        function decodeHtmlEntities(str) {
+            if (typeof str !== 'string' || !str) return '';
+            _decodeBuffer.innerHTML = str;
+            const decoded = _decodeBuffer.value;
+            // Some feeds double-encode at the SOURCE (e.g. "&amp;#039;"). Decode twice
+            // only if the first pass still contains an entity pattern — this safely
+            // unwinds double-encoding without corrupting single-encoded text, since a
+            // second decode of already-plain text is a no-op.
+            if (/&[a-zA-Z]+;|&#\d+;|&#x[0-9a-fA-F]+;/.test(decoded)) {
+                _decodeBuffer.innerHTML = decoded;
+                return _decodeBuffer.value;
+            }
+            return decoded;
+        }
+
+        // Detects text that is actually a raw JSON object/array leaking from the API
+        // instead of human-readable content (seen from NewsData/WorldNews malformed
+        // responses — e.g. description = '{"_id":"...","slug":"...","type":"vid...').
+        function looksLikeJsonBlob(str) {
+            if (typeof str !== 'string') return false;
+            const t = str.trim();
+            if (!t) return false;
+            if ((t.startsWith('{') && t.includes('":"')) || (t.startsWith('[') && t.includes('{'))) return true;
+            // Catches the HTML-entity-encoded form of the same problem, e.g. &quot;_id&quot;:
+            if (/&quot;_id&quot;|&quot;slug&quot;|"_id":|"slug":/.test(t)) return true;
+            return false;
+        }
+
+        // Strips any leftover raw HTML tags (e.g. unescaped "<p>", "</div>") that some
+        // feeds embed directly in description text.
+        function stripHtmlTags(str) {
+            if (typeof str !== 'string') return '';
+            let cleaned = str.replace(/<\/?[a-z][^>]*>/gi, ' ');
+            // WorldNews specifically has been observed sending truncated tag fragments
+            // where the leading "<" is missing, e.g. "p>Bengaluru: ..." instead of
+            // "<p>Bengaluru: ...". Only strip this at the very START of the string,
+            // for the small set of common block-tag names, so we never eat a legitimate
+            // sentence that happens to start with one of these letters.
+            cleaned = cleaned.replace(/^\s*(p|div|span|br|li|ul|ol|strong|em|b|i)>\s*/i, '');
+            return cleaned.replace(/\s+/g, ' ').trim();
+        }
+
+        // Master cleaner: decode entities -> drop JSON blobs -> strip tags -> decode
+        // again (tags sometimes wrap still-encoded text). Idempotent and safe to call
+        // on already-clean text.
+        function cleanArticleText(str, fallback) {
+            fallback = fallback || '';
+            if (typeof str !== 'string' || !str.trim()) return fallback;
+            if (looksLikeJsonBlob(str)) return fallback;
+            let cleaned = decodeHtmlEntities(str);
+            if (looksLikeJsonBlob(cleaned)) return fallback;
+            cleaned = stripHtmlTags(cleaned);
+            if (!cleaned.trim()) return fallback;
+            return cleaned;
+        }
+
+        // Escapes plain (already-cleaned) text for safe injection into innerHTML.
+        // IMPORTANT: only ever call this on text that has already passed through
+        // cleanArticleText() — calling it on raw API text is what caused the
+        // "&amp;#039;" double-encoding bug. This function must run LAST, once.
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // === BOOKMARK TOGGLE ===
+        // Adds or removes an article from localStorage bookmarks
+        // Called from bookmark button on each card; stopPropagation prevents card click
+        function toggleBookmark(event, articleJson) {
+            event.stopPropagation();
+            let article;
+            try { article = JSON.parse(decodeURIComponent(articleJson)); } catch(e) { return; }
+
+            let bookmarks = [];
+            try { bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]'); } catch(e) {}
+
+            const idx = bookmarks.findIndex(b => b.url === article.url);
+            const btn = event.currentTarget;
+            // Only touch the button if it is an inline card bookmark. When this is
+            // called from the action dialog, currentTarget is the dialog's Save
+            // button, and overwriting its contents used to destroy its icon + label.
+            const isCardBtn = !!(btn && btn.classList && btn.classList.contains('card-bookmark-btn'));
+
+            if (idx === -1) {
+                bookmarks.unshift(article);
+                if (isCardBtn) setBookmarkBtn(btn, true);
+            } else {
+                bookmarks.splice(idx, 1);
+                if (isCardBtn) setBookmarkBtn(btn, false);
+            }
+            localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+        }
+
+        function isBookmarked(url) {
+            try {
+                const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+                return bookmarks.some(b => b.url === url);
+            } catch(e) { return false; }
+        }
+
+        // === CORE UI LOGIC ===
+        const menuBtn = document.getElementById('menuBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        
+        menuBtn.onclick = () => {
+            sidebar.classList.add('open');
+            overlay.classList.add('active');
+        };
+        
+        overlay.onclick = () => {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+        };
+        
+        function showPage(id, el) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const page = document.getElementById(id);
+            if (page) page.classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (el && el.classList && el.classList.contains('nav-item')) {
+                el.classList.add('active');
+            } else {
+                const bottomMap = { home: 0, search: 1, quick: 2, bookmarks: 3 };
+                const idx = bottomMap[id];
+                if (typeof idx !== 'undefined') {
+                    const items = document.querySelectorAll('.nav-item');
+                    if (items[idx]) items[idx].classList.add('active');
+                }
+            }
+            
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            
+            if (id !== 'quick') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                const container = document.getElementById('reelsContainer');
+                if (container) {
+                    setTimeout(() => {
+                        container.scrollTo({ top: 0, behavior: 'instant' });
+                        snapToIndex(0);
+                    }, 100);
+                }
+            }
+            
+            if (id === 'bookmarks') loadBookmarks();
+        }
+        
+        function openModal(id) {
+            const m = document.getElementById(id + 'Modal');
+            if (m) m.classList.add('active');
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.style.overflow = 'hidden';
+            // FIX: Sync slider to saved value every time Settings opens
+            if (id === 'settings') {
+                const saved = parseInt(localStorage.getItem('fontSize')) || 16;
+                const slider  = document.getElementById('fontSizeSlider');
+                const display = document.getElementById('fontSizeDisplay');
+                const sub     = document.getElementById('fontSizeSubLabel');
+                if (slider)  slider.value      = saved;
+                if (display) display.textContent = getFontSizeLabel(saved);
+                if (sub)     sub.textContent     = 'Base: ' + saved + 'px (' + getFontSizeLabel(saved) + ')';
+            }
+        }
+        
+        function closeModal(id) {
+            const m = document.getElementById(id + 'Modal');
+            if (m) m.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        function refreshNews() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            localStorage.removeItem('news_' + currentLang);
+            localStorage.removeItem('news_' + currentLang + '_time');
+            fetchAllNews(true);
+        }
+        
+        // === THEME LOGIC ===
+        // toggleDarkMode(checked) — called by the ON/OFF switch.
+        // Also callable without argument to sync from localStorage on init.
+        // Single source of truth: data-theme lives ONLY on <html>, matching the CSS
+        // rules html[data-theme="light"] / html[data-theme="dark"]. Previously this
+        // also set data-theme on <body>, which was redundant (body has no CSS rule
+        // keyed to it) and created two places state could drift out of sync.
+        function toggleDarkMode(checked) {
+            const isDark = (typeof checked === 'boolean') ? checked : (localStorage.getItem('theme') === 'dark');
+            document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            // Keep the switch in sync (handles both programmatic calls and page load)
+            const toggle = document.getElementById('darkModeToggle');
+            if (toggle) toggle.checked = isDark;
+        }
+
+        // Apply saved theme on page load and sync toggle switch
+        toggleDarkMode(localStorage.getItem('theme') === 'dark');
+        
+        // === SUMMARY HELPER (60 words max) ===
+        function getSummary(text) {
+            const cleaned = cleanArticleText(text, '');
+            if (!cleaned) return 'Tap to read the full story from the source.';
+            const words = cleaned.split(/\s+/).filter(Boolean);
+            if (words.length <= 60) return cleaned;
+            return words.slice(0, 60).join(' ') + '…';
+        }
+        
+        // === DATA FETCHING - BACKEND v8.0 COMPATIBLE ===
+        async function fetchAllNews(force = false) {
+            if (isLanguageChanging) return;
+            
+            const cacheKey = 'news_' + currentLang;
+            const cached = localStorage.getItem(cacheKey);
+            const cacheTime = localStorage.getItem(cacheKey + '_time');
+            
+            if (!force && cached && cacheTime && (Date.now() - parseInt(cacheTime) < CACHE_TTL)) {
+                try {
+                    allArticles = JSON.parse(cached);
+                    displayNews(allArticles);
+                    return;
+                } catch (e) {
+                    console.error('Cache parse error:', e);
+                }
+            }
+            
+            try {
+                showHomeLoader(true);
+                showReelsLoader(true);
+                
+                const endpoints = ['newsapi', 'newsdata', 'gnews', 'currents', 'worldnews'];
+                const promises = endpoints.map(ep =>
+                    fetch(`${BACKEND_URL}/${ep}?language=${currentLang}`, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-cache'
+                    })
+                        .then(r => r.ok ? r.json() : { home: [], quick: [] })
+                        .catch(() => ({ home: [], quick: [] }))
+                );
+                
+                const results = await Promise.all(promises);
+                
+                // Merge home and quick separately
+                let mergedHome = [];
+                let mergedQuick = [];
+                
+                results.forEach(data => {
+                    if (data && data.home && Array.isArray(data.home)) {
+                        mergedHome = mergedHome.concat(data.home);
+                    }
+                    if (data && data.quick && Array.isArray(data.quick)) {
+                        mergedQuick = mergedQuick.concat(data.quick);
+                    }
+                });
+
+                // De-duplicate by URL (and fall back to title) — merging 5 APIs means
+                // the same wire story often gets pulled by more than one source, which
+                // previously ate into the 10-article cap with redundant copies.
+                function dedupe(list) {
+                    const seen = new Set();
+                    return list.filter(a => {
+                        const key = (a.url || a.title || '').trim().toLowerCase();
+                        if (!key || seen.has(key)) return false;
+                        seen.add(key);
+                        return true;
+                    });
+                }
+                mergedHome = dedupe(mergedHome);
+                mergedQuick = dedupe(mergedQuick);
+                
+                // Sort by date
+                const sortByDate = (a, b) => {
+                    const dateA = new Date(a.publishedAt || a.date || 0);
+                    const dateB = new Date(b.publishedAt || b.date || 0);
+                    return dateB - dateA;
+                };
+                
+                mergedHome = mergedHome.sort(sortByDate);
+                mergedQuick = mergedQuick.sort(sortByDate);
+                
+                // IMPORTANT: do NOT slice to a small cap here. The niche security/privacy
+                // keyword filter runs downstream in displayNews() and needs the FULL
+                // merged pool to work with — slicing to 10 first (the old behavior) meant
+                // filtering a tiny pre-cut sample, which is what caused near-empty feeds.
+                // Cap generously here just to bound payload/localStorage size.
+                allArticles = {
+                    home: mergedHome.slice(0, 150),
+                    quick: mergedQuick.slice(0, 200)
+                };
+                
+                localStorage.setItem(cacheKey, JSON.stringify(allArticles));
+                localStorage.setItem(cacheKey + '_time', Date.now().toString());
+                
+                displayNews(allArticles);
+            } catch (err) {
+                console.error('Fetch Error:', err);
+                document.getElementById('newsList').innerHTML = '<div class="loading">Failed to load news. Please check your connection.</div>';
+                document.getElementById('reelsContainer').innerHTML = '<div class="loading" style="color:white;">Failed to load reels. Please check your connection.</div>';
+            } finally {
+                showHomeLoader(false);
+                showReelsLoader(false);
+            }
+        }
+        
+        function showHomeLoader(show) {
+            const homeLoader = document.getElementById('homeLoader');
+            if (homeLoader && homeLoader.parentElement) {
+                homeLoader.parentElement.style.display = show ? 'block' : 'none';
+            }
+        }
+        
+        function showReelsLoader(show) {
+            const reelsLoader = document.getElementById('reelsLoader');
+            if (reelsLoader) {
+                reelsLoader.style.display = show ? 'block' : 'none';
+            }
+        }
+        
+        // === CLIENT-SIDE LANGUAGE FILTER (MEDIUM STRICT) ===
+        // NOTE: filterArticlesByClientLanguage() below is currently NOT called anywhere
+        // in the render pipeline — language filtering happens server-side via the
+        // `language=` query param sent to each backend endpoint. This client-side
+        // detector is kept available (and now covers all 12 dropdown languages, not
+        // just 5) in case it's wired in later, but it is not the reason some languages
+        // show little/no content today. That's a free-tier API coverage limitation —
+        // see the empty-state message in displayNews() for how that's now surfaced.
+        const CLIENT_LANGUAGE_PATTERNS = {
+            en: {
+                keywords: /\b(the|and|for|with|from|that|this|have|been|will|would|could|about)\b/gi,
+                chars: /[a-z]/i
+            },
+            hi: {
+                keywords: /\b(है|था|थी|की|के|में|से|को|और|यह|वह|जो|पर)\b/g,
+                chars: /[\u0900-\u097F]/
+            },
+            es: {
+                keywords: /\b(el|la|los|las|de|que|en|con|por|para|una|uno|del|al)\b/gi,
+                chars: /[a-záéíóúñü]/i
+            },
+            fr: {
+                keywords: /\b(le|la|les|de|des|un|une|et|pour|avec|dans|sur|qui)\b/gi,
+                chars: /[a-zàâäéèêëïîôùûü]/i
+            },
+            de: {
+                keywords: /\b(der|die|das|den|dem|des|und|in|von|zu|mit|für|auf)\b/gi,
+                chars: /[a-zäöüß]/i
+            },
+            ar: {
+                keywords: /\b(في|من|على|إلى|أن|هذا|هذه|التي|الذي|مع|عن)\b/g,
+                chars: /[\u0600-\u06FF]/
+            },
+            pt: {
+                keywords: /\b(o|a|os|as|de|que|em|com|por|para|uma|um|do|da)\b/gi,
+                chars: /[a-zàáâãçéêíóôõú]/i
+            },
+            ja: {
+                keywords: /(です|ます|した|する|こと|これ|それ|ため)/g,
+                chars: /[\u3040-\u309F\u30A0-\u30FF]/
+            },
+            zh: {
+                keywords: /(的|了|在|是|和|与|这|那)/g,
+                chars: /[\u4E00-\u9FFF]/
+            },
+            ru: {
+                keywords: /\b(и|в|не|на|что|как|это|для|по|с)\b/g,
+                chars: /[\u0400-\u04FF]/
+            },
+            it: {
+                keywords: /\b(il|lo|la|di|che|in|con|per|una|un|del|dei)\b/gi,
+                chars: /[a-zàèéìòù]/i
+            },
+            ko: {
+                keywords: /(이다|입니다|했다|하는|것|그리고)/g,
+                chars: /[\uAC00-\uD7AF]/
+            }
+        };
+
+        function detectClientLanguage(text, fallbackLang) {
+            if (!text || text.length < 40) return fallbackLang;
+            const lower = text.toLowerCase();
+            const scores = {};
+
+            for (const [lang, pattern] of Object.entries(CLIENT_LANGUAGE_PATTERNS)) {
+                let score = 0;
+                if (pattern.chars.test(lower)) score += 8;
+                const matches = lower.match(pattern.keywords);
+                if (matches) score += matches.length * 3;
+                scores[lang] = score;
+            }
+
+            const best = Object.keys(scores).reduce((a, b) => (scores[a] > scores[b] ? a : b));
+            return scores[best] >= 10 ? best : fallbackLang;
+        }
+
+        function filterArticlesByClientLanguage(list, lang) {
+            if (!Array.isArray(list) || !list.length) return [];
+            return list.filter(a => {
+                const text = `${a.title || ''} ${a.description || a.desc || ''}`.slice(0, 400);
+                const detected = detectClientLanguage(text, lang);
+                // Medium strict: drop only when confidently different language
+                if (detected === lang) return true;
+                // keep if text is very short or generic (uncertain)
+                if (text.length < 80) return true;
+                return false;
+            });
+        }
+
+        // === SECURITY & PRIVACY CONTENT FILTER ===
+        // Filters articles on the DISPLAY layer only — backend still fetches all news
+        // so no API quota is wasted. Only articles relevant to the site's niche are shown.
+        const SECURITY_KEYWORDS = [
+            // Cybersecurity core
+            'hack','hacker','hacking','cyber','cybersecurity','malware','ransomware',
+            'phishing','breach','data breach','exploit','vulnerability','cve','zero-day',
+            'zero day','backdoor','trojan','spyware','adware','botnet','ddos','infosec',
+            // Privacy & surveillance
+            'privacy','surveillance','tracking','spying','wiretap','gdpr','data leak',
+            'personal data','biometric','facial recognition','encryption','vpn',
+            'anonymous','anonymity','tor','whistleblower','nsa','gchq','signal',
+            // Security products & events
+            'antivirus','firewall','patch','security update','two-factor','2fa','mfa',
+            'password','credential','identity theft','scam','fraud','deepfake',
+            'disinformation','misinformation','dark web','cryptocurrency','crypto scam',
+            // Tech & regulation
+            'apple security','google security','microsoft security','android security',
+            'ios security','security flaw','data protection','ai safety','openai safety',
+            'social engineering','insider threat','security researcher','bug bounty'
+        ];
+
+        function isSecurityArticle(article) {
+            const text = [
+                article.title || '',
+                article.description || article.desc || '',
+                (article.source && article.source.name) ? article.source.name : ''
+            ].join(' ').toLowerCase();
+            return SECURITY_KEYWORDS.some(kw => text.includes(kw));
+        }
+
+        function filterForNiche(articles) {
+            if (!Array.isArray(articles) || !articles.length) return articles;
+            const filtered = articles.filter(isSecurityArticle);
+            // If filter returns very few results (< 3), show all to avoid empty screen
+            // This protects against low-traffic days with free API limits
+            return filtered.length >= 3 ? filtered : articles;
+        }
+
+        function displayNews(articles) {
+            const list = document.getElementById('newsList');
+            const reels = document.getElementById('reelsContainer');
+            
+            if (!articles || !articles.home || !articles.home.length) {
+                list.innerHTML = `<div class="loading">
+                    No cybersecurity/privacy news found for this language right now.<br>
+                    <span style="font-size:0.85rem; color:var(--text-meta); display:block; margin-top:0.5rem;">
+                        Coverage varies by language on our free news sources — English and Hindi
+                        currently have the deepest coverage. Try again later or
+                        <a href="#" onclick="changeLanguage('en'); return false;" style="color:var(--accent-color);">switch to English</a>.
+                    </span>
+                </div>`;
+                reels.innerHTML = '<div class="loading" style="color:white;">No quick news available for this language yet.</div>';
+                return;
+            }
+            
+            // Apply security/privacy niche filter across the FULL merged pool first,
+            // THEN cap for display. Filtering after a hard slice (old behavior) is
+            // what starved the home feed down to 1-2 cards on quiet news days.
+            const filteredHome = filterForNiche(articles.home || []).slice(0, 30);
+            const filteredQuick = filterForNiche(articles.quick || []).slice(0, 100);
+
+            // Home: Top trending
+            list.innerHTML = filteredHome.map((a, i) => {
+                const imgSrc = resolveArticleImage(a);
+                const title = escapeHtml(cleanArticleText(a.title, 'Untitled Article').substring(0, 150));
+                const summary = escapeHtml(getSummary(a.description || a.desc || ''));
+                const source = escapeHtml(cleanArticleText(typeof a.source === 'string' ? a.source : (a.source?.name || ''), 'Source'));
+                const url = safeUrl(a.url);
+                const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
+                const bookmarked = isBookmarked(a.url);
+                const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
+                const safeTitle = title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                
+                return `
+                    <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
+                        <img src="${imgSrc}" 
+                             class="news-image" 
+                             alt="${title}"
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
+                        <div class="news-content">
+                            <div class="news-title">${title}</div>
+                            <div class="news-summary">${summary}</div>
+                            <div class="news-meta">
+                                <span class="source-tag">${source}</span>
+                                <span>${date}</span>
+                                <button class="card-bookmark-btn${bookmarked ? ' saved' : ''}" aria-label="${bookmarked ? 'Remove bookmark' : 'Bookmark article'}"
+                                    onclick="toggleBookmark(event, '${articleData}')">
+                                    ${bookmarkIcon(bookmarked)}
+                                </button>
+                            </div>
+                        </div>
+                        <button class="card-menu-btn" aria-label="More options"
+                            onclick="openActionDialog(event,'${articleData}','${safeTitle}','${url}')">${svgIcon('more')}</button>
+                    </div>
+                `;
+            }).join('');
+            
+            // Quick: Remaining articles as reels
+            if (!filteredQuick || !filteredQuick.length) {
+                reels.innerHTML = '<div class="loading" style="color:white;">No quick news available. Try refreshing.</div>';
+            } else {
+                reels.innerHTML = filteredQuick.map((a, idx) => {
+                    const imgSrc = resolveArticleImage(a, PLACEHOLDER_REEL);
+                    const title = escapeHtml(cleanArticleText(a.title, 'Untitled Article').substring(0, 120));
+                    const summary = escapeHtml(getSummary(a.description || a.desc || ''));
+                    const source = escapeHtml(cleanArticleText(typeof a.source === 'string' ? a.source : (a.source?.name || ''), 'Source'));
+                    const url = safeUrl(a.url);
+                    const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
+                    const safeTitle = title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    
+                    return `
+                        <div class="reel" data-idx="${idx}">
+                            <img src="${imgSrc}" 
+                                 class="reel-bg-image" 
+                                 alt="${title}"
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src=PLACEHOLDER_REEL;">
+                            <button class="reel-menu-btn" aria-label="More options"
+                                onclick="openActionDialog(event,'${articleData}','${safeTitle}','${url}')">${svgIcon('more')}</button>
+                            <div class="reel-content-overlay" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
+                                <span class="reel-source">${source}</span>
+                                <div class="reel-title">${title}</div>
+                                <div class="reel-text">${summary}</div>
+                                <div class="tap-hint">Tap to open • Swipe for more</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+                setTimeout(() => snapToIndex(0), 150);
+            }
+        }
+        
+        // === ULTRA-SMOOTH REELS SWIPE LOGIC ===
+        // Improvements over previous version:
+        // - scrollIntoView with block:'start' lets the browser's native snap engine
+        //   handle alignment — far smoother than manual scrollTo calculations
+        // - Shorter snap lock (350ms) so rapid swipes feel responsive
+        // - Velocity-sensitive threshold: fast flick = easier trigger
+        // - touchcancel handled to prevent stuck states on interruption
+        // - scroll listener uses longer debounce to avoid fighting snap engine
+        const container = document.getElementById('reelsContainer');
+        let touchStartY = 0;
+        let touchStartX = 0;
+        let touchStartTime = 0;
+        let isTouching = false;
+        let currentIndex = 0;
+        let isSnapping = false;
+
+        function snapToIndex(index, instant = false) {
+            const reels = Array.from(document.querySelectorAll('.reel'));
+            if (!reels.length || !container) return;
+
+            index = Math.max(0, Math.min(index, reels.length - 1));
+            currentIndex = index;
+
+            if (isSnapping && !instant) return;
+            isSnapping = true;
+
+            // Use scrollIntoView — lets the browser's native scroll engine handle
+            // the animation and snap alignment, which is always smoother than JS
+            reels[index].scrollIntoView({ behavior: instant ? 'instant' : 'smooth', block: 'start' });
+
+            setTimeout(() => { isSnapping = false; }, 350);
+        }
+
+        if (container) {
+            container.addEventListener('touchstart', (e) => {
+                if (!e.touches || !e.touches[0]) return;
+                isTouching = true;
+                touchStartY = e.touches[0].clientY;
+                touchStartX = e.touches[0].clientX;
+                touchStartTime = Date.now();
+            }, { passive: true });
+
+            container.addEventListener('touchend', (e) => {
+                if (!isTouching) return;
+                isTouching = false;
+
+                const touch = e.changedTouches && e.changedTouches[0];
+                if (!touch) return;
+
+                const dy = touchStartY - touch.clientY;
+                const dx = touchStartX - touch.clientX;
+                const dt = Math.max(Date.now() - touchStartTime, 1);
+                const velocity = Math.abs(dy) / dt; // px/ms
+
+                // Ignore mostly-horizontal swipes (accidental horizontal swipe)
+                if (Math.abs(dx) > Math.abs(dy) * 1.5) return;
+
+                // Velocity-sensitive threshold:
+                // Fast flick (> 0.4px/ms) = only need 20px drag to trigger
+                // Slow drag = need 70px to trigger
+                const threshold = velocity > 0.4 ? 20 : 70;
+
+                if (Math.abs(dy) > threshold) {
+                    snapToIndex(dy > 0 ? currentIndex + 1 : currentIndex - 1);
+                } else {
+                    // Snap back to current if swipe wasn't decisive enough
+                    snapToIndex(currentIndex);
+                }
+            }, { passive: true });
+
+            // Handle interrupted touches (phone call, notification, etc.)
+            container.addEventListener('touchcancel', () => {
+                isTouching = false;
+                snapToIndex(currentIndex);
+            }, { passive: true });
+
+            // Scroll listener: only fires when user scrolls manually (mouse wheel / trackpad)
+            // Uses longer debounce (300ms) to avoid conflicting with native snap engine
+            let scrollTimer;
+            container.addEventListener('scroll', () => {
+                if (isSnapping || isTouching) return;
+                clearTimeout(scrollTimer);
+                scrollTimer = setTimeout(() => {
+                    const idx = Math.round(container.scrollTop / container.clientHeight);
+                    if (idx !== currentIndex) {
+                        currentIndex = idx; // just update index, don't re-trigger snap
+                    }
+                }, 300);
+            }, { passive: true });
+        }
+        
+        // === SEARCH ===
+        // Calls /api/search on the backend — searches across ALL sources, not just loaded articles.
+        // Minimum 3 chars before firing (matches backend validation + protects free API quota).
+        // 600ms debounce so we only fire when the user pauses typing, not on every keystroke.
+        let searchTimer;
+        let searchAbortController = null;
+        const searchInput = document.getElementById('searchInput');
+
+        function renderSearchResults(articles) {
+            const list = document.getElementById('searchResults');
+            if (!articles || !articles.length) {
+                list.innerHTML = '<div class="loading">No matches found. Try different keywords.</div>';
+                return;
+            }
+            list.innerHTML = articles.slice(0, 20).map(a => {
+                const imgSrc = resolveArticleImage(a);
+                const title = escapeHtml(cleanArticleText(a.title, 'Untitled').substring(0, 150));
+                const source = escapeHtml(cleanArticleText(typeof a.source === 'string' ? a.source : (a.source?.name || ''), 'Source'));
+                const url = safeUrl(a.url);
+                const date = new Date(a.publishedAt || a.date || Date.now()).toLocaleDateString();
+                const bookmarked = isBookmarked(a.url);
+                const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt || a.date }));
+                const safeTitle = title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `
+                    <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
+                        <img src="${imgSrc}" class="news-image" alt="${title}" loading="lazy" onerror="this.onerror=null; this.src=PLACEHOLDER_CARD;">
+                        <div class="news-content">
+                            <div class="news-title">${title}</div>
+                            <div class="news-meta">
+                                <span class="source-tag">${source}</span>
+                                <span>${date}</span>
+                                <button class="card-bookmark-btn${bookmarked ? ' saved' : ''}" aria-label="${bookmarked ? 'Remove bookmark' : 'Bookmark article'}"
+                                    onclick="toggleBookmark(event, '${articleData}')">
+                                    ${bookmarkIcon(bookmarked)}
+                                </button>
+                            </div>
+                        </div>
+                        <button class="card-menu-btn" aria-label="More options"
+                            onclick="openActionDialog(event,'${articleData}','${safeTitle}','${url}')">${svgIcon('more')}</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimer);
+                const query = e.target.value.trim();
+                const list = document.getElementById('searchResults');
+
+                // Clear results if empty
+                if (!query) {
+                    list.innerHTML = '<div class="loading">Type something to search...</div>';
+                    if (searchAbortController) searchAbortController.abort();
+                    return;
+                }
+
+                // Show hint while user is still typing
+                if (query.length < 3) {
+                    list.innerHTML = '<div class="loading">Keep typing to search...</div>';
+                    return;
+                }
+
+                // Show loading state immediately so user knows something is happening
+                list.innerHTML = '<div class="loading"><div class="loader-wrap"><div class="spinner"></div><div>Searching across all sources...</div></div></div>';
+
+                // 600ms debounce — only fires when user pauses
+                searchTimer = setTimeout(async () => {
+                    // Cancel any previous in-flight search request
+                    if (searchAbortController) searchAbortController.abort();
+                    searchAbortController = new AbortController();
+
+                    try {
+                        const res = await fetch(
+                            `${BACKEND_URL}/search?q=${encodeURIComponent(query)}&language=${currentLang}`,
+                            {
+                                method: 'GET',
+                                headers: { 'Accept': 'application/json' },
+                                signal: searchAbortController.signal,
+                                cache: 'no-cache'
+                            }
+                        );
+
+                        if (!res.ok) throw new Error(`Search failed: ${res.status}`);
+                        const data = await res.json();
+                        renderSearchResults(data.articles || []);
+
+                    } catch (err) {
+                        // Ignore aborted requests (user kept typing)
+                        if (err.name === 'AbortError') return;
+                        console.error('Search error:', err);
+                        // Graceful fallback: search already-loaded articles if backend fails
+                        const combined = [...(allArticles.home || []), ...(allArticles.quick || [])];
+                        const q = query.toLowerCase();
+                        const fallback = combined.filter(a =>
+                            (a.title || '').toLowerCase().includes(q) ||
+                            (a.description || a.desc || '').toLowerCase().includes(q)
+                        );
+                        if (fallback.length) {
+                            renderSearchResults(fallback);
+                        } else {
+                            list.innerHTML = '<div class="loading">Search unavailable. Please try again.</div>';
+                        }
+                    }
+                }, 600);
+            });
+        }
+        
+        // === BOOKMARKS ===
+        function loadBookmarks() {
+            const list = document.getElementById('bookmarksList');
+            let bookmarks = [];
+            try {
+                bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            } catch (e) {
+                console.error('Bookmarks parse error:', e);
+            }
+            
+            if (!bookmarks.length) {
+                list.innerHTML = '<div class="loading">No saved articles yet. Bookmark articles to read them later!</div>';
+                return;
+            }
+            
+            list.innerHTML = bookmarks.map(a => {
+                const title = escapeHtml(cleanArticleText(a.title, 'Untitled').substring(0, 150));
+                const source = escapeHtml(cleanArticleText(typeof a.source === 'string' ? a.source : (a.source?.name || ''), 'Source'));
+                const url = safeUrl(a.url);
+                const articleData = encodeURIComponent(JSON.stringify({ title: a.title, url: a.url, source: a.source, publishedAt: a.publishedAt }));
+                
+                return `
+                    <div class="news-card" onclick="window.open('${url}', '_blank', 'noopener,noreferrer')">
+                        <div class="news-content">
+                            <div class="news-title">${title}</div>
+                            <div class="news-meta">
+                                <span class="source-tag">${source}</span>
+                                <button class="card-bookmark-btn saved" aria-label="Remove bookmark"
+                                    onclick="toggleBookmark(event, '${articleData}'); this.closest('.news-card').remove(); if(!document.querySelector('#bookmarksList .news-card')) loadBookmarks();">
+                                    ${bookmarkIcon(true)}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // === LANGUAGE CHANGE ===
+        function changeLanguage(newLang) {
+            if (!newLang || newLang === currentLang || isLanguageChanging) return;
+            
+            isLanguageChanging = true;
+            currentLang = newLang;
+            localStorage.setItem('lang', currentLang);
+            updateLangTrigger();
+            
+            closeModal('settings');
+            
+            document.getElementById('newsList').innerHTML = '<div class="loading"><div class="loader-wrap"><div class="spinner"></div><div>Loading news in your selected language...</div></div></div>';
+            document.getElementById('reelsContainer').innerHTML = '<div class="loading" id="reelsLoader" style="color:white; padding-top:50vh;"><div class="loader-wrap" style="color:#fff;"><div class="spinner" style="border-top-color:#fff;"></div><div style="color:#ddd;">Loading reels...</div></div></div>';
+            
+            setTimeout(() => {
+                fetchAllNews(true).finally(() => {
+                    isLanguageChanging = false;
+                });
+            }, 300);
+        }
+        
+        // === WINDOW RESIZE HANDLER ===
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (document.getElementById('quick').classList.contains('active')) {
+                    snapToIndex(currentIndex);
+                }
+            }, 250);
+        });
+        
+        // === RENDER.COM KEEP-ALIVE PING ===
+        // Render free tier sleeps after 15 min of inactivity.
+        // This silent ping every 10 min keeps the backend awake for active users.
+        function pingBackend() {
+            fetch(`${BACKEND_URL.replace('/api', '')}/health`, {
+                method: 'GET',
+                cache: 'no-cache',
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(r => r.ok ? console.log('✅ Backend alive') : console.warn('⚠️ Backend ping failed'))
+            .catch(() => console.warn('⚠️ Backend unreachable'));
+        }
+        // Ping once on load, then every 10 minutes
+        pingBackend();
+        setInterval(pingBackend, 10 * 60 * 1000);
+
+        // === INIT ===
+        updateLangTrigger();
+        
+        // Fetch news on load
+        fetchAllNews();
+        
+        console.log('✅ Updates v1.3.1 Initialized | Language:', currentLang, '| Theme:', localStorage.getItem('theme') || 'light');
+    </script>
+</body>
+</html>
